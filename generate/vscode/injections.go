@@ -27,6 +27,7 @@ const (
 	metaTypeOperator = "meta.typeoperator.monochromator" // marker without a style
 	metaEnumBody     = "meta.enumbody.monochromator"     // marker without a style
 	metaGenerics     = "meta.generics.monochromator"     // marker without a style
+	metaFnArguments  = "meta.fnarguments.monochromator"  // marker without a style
 )
 
 // An injection adds patterns to the grammar that VS Code uses for a language;
@@ -197,12 +198,19 @@ var injections = []injection{
 	// The copy of that { is a region with a marker, and #braces keeps the
 	// inner { } of a struct variant inside it. Some, None, Ok and Err have
 	// rules of their own.
+	//
+	// The type positions that the use pattern leaves: after ->, <, as, impl,
+	// for, dyn and type X =, and a reference after a colon (x: &X::A). Before
+	// a single = the name is a variant only in a let pattern (if let X::A = v,
+	// also after |); elsewhere it is the type of a declaration (let v: X::A =).
+	// Generics and the arguments of Fn(…) hold only types: the markers keep
+	// this grammar out of them.
 	{
 		file:     "rust-variants.json",
 		injectTo: []string{"source.rust"},
-		selector: "L:source.rust - (comment | string | meta.function.definition | meta.attribute | meta.use)",
+		selector: "L:source.rust - (comment | string | meta.function.definition | meta.attribute | meta.use | " + metaGenerics + " | " + metaFnArguments + ")",
 		patterns: []rule{
-			{Match: `(?<=(?:^|[^A-Za-z0-9_])(?:[A-Z][A-Za-z0-9_]+|Self)::)(?=(?!(?:Some|None|Ok|Err)\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\b\s*(?:=>|\||\)|,|;|\}|\]|\.|\{|==|!=|if\b|$))(?<!\bsuper::(?:[A-Za-z_]\w*::)*)(?<!(?:->|<|\bas|\bimpl|\bfor|\bdyn|&|\btype\s+\w+\s*=)\s*(?:&\s*|mut\s+)*(?:[A-Za-z_]\w*::)+)(?!(?:Some|None|Ok|Err)\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\b`, Name: metaConstructor + " entity.name.type.rust"},
+			{Match: `(?<=(?:^|[^A-Za-z0-9_])(?:[A-Z][A-Za-z0-9_]+|Self)::)(?=(?!(?:Some|None|Ok|Err)\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\b\s*(?:=|\||\)|,|;|\}|\]|\.|\{|!=|&&|as\b|if\b|$))(?<!\bsuper::(?:[A-Za-z_]\w*::)*)(?<!(?:->\s*|<|\b(?:as|impl|for|dyn)\s+|:\s*&\s*|\btype\s+\w+\s*=\s*)(?:&\s*|mut\s+)*(?:[A-Za-z_]\w*::)+)(?:(?<=(?:\blet\s+|\|\s*)(?:[A-Za-z_]\w*::)+)|(?![A-Za-z0-9_]+\s*=(?![=>])))(?!(?:Some|None|Ok|Err)\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\b`, Name: metaConstructor + " entity.name.type.rust"},
 			{Begin: `(?<=\benum\s+_?[A-Z][A-Za-z0-9_]*\s*(?:<[^{};]*>)?\s*(?:where\b[^{};]*)?)\{`, End: `\}`, ContentName: metaEnumBody, BeginCaptures: map[string]rule{
 				"0": {Name: "punctuation.brackets.curly.rust"},
 			}, EndCaptures: map[string]rule{
@@ -237,6 +245,7 @@ var injections = []injection{
 	// trait, but the call rule takes every name before a parenthesis. Copy of
 	// the first meta.function.call rule for the six Fn traits, the only traits
 	// with this syntax; after :: the name is an enum variant (ItemKind::Fn).
+	// Its arguments are types: the marker keeps rust-variants.json out of them.
 	// In x.0.len() the decimal rule takes "0." as a float. Copy of that match
 	// for a number before a name: there the dot is always an access. Generics
 	// have neither rule in the grammar, so the marker of rust.json keeps the
@@ -247,7 +256,7 @@ var injections = []injection{
 		selector: "L:source.rust - (comment | string | meta.use | meta.import | meta.attribute | " + metaGenerics + ")",
 		patterns: []rule{
 			{Match: `\bself\b(?!\s*(?:\.|::))`, Name: metaName + " variable.language.self.rust"},
-			{Begin: `\b(Fn|FnMut|FnOnce|AsyncFn|AsyncFnMut|AsyncFnOnce)(\()(?<!::(?:Fn|FnMut|FnOnce|AsyncFn|AsyncFnMut|AsyncFnOnce)\()`, End: `\)`, Name: "meta.function.call.rust", BeginCaptures: map[string]rule{
+			{Begin: `\b(Fn|FnMut|FnOnce|AsyncFn|AsyncFnMut|AsyncFnOnce)(\()(?<!::(?:Fn|FnMut|FnOnce|AsyncFn|AsyncFnMut|AsyncFnOnce)\()`, End: `\)`, Name: "meta.function.call.rust", ContentName: metaFnArguments, BeginCaptures: map[string]rule{
 				"1": {Name: metaType + " entity.name.function.rust"},
 				"2": {Name: "punctuation.brackets.round.rust"},
 			}, EndCaptures: map[string]rule{

@@ -13,7 +13,7 @@ import (
 )
 
 // The markers only keep other injections out of a region.
-var markerScopes = []string{metaRawString, metaTypeOperator, metaEnumBody, metaGenerics}
+var markerScopes = []string{metaRawString, metaTypeOperator, metaEnumBody, metaGenerics, metaFnArguments}
 
 type packageGrammar struct {
 	ScopeName string   `json:"scopeName"`

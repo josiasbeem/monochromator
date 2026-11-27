@@ -54,6 +54,7 @@ var scopeGray = []string{
 	"meta.function.decorator support.type",
 	metaPunctuation,
 	metaPunctuation + " entity.name.type.lifetime",
+	metaPunctuation + " punctuation.separator.dot.decimal",
 	metaSelf + " support.type.builtin.ts",
 	metaSelf + " support.type.builtin.tsx",
 	metaSelf + " variable.language.special.cls.python",

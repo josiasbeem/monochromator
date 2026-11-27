@@ -126,6 +126,15 @@ const (
 	goPackageQualifier = `\b` + goName + `(?=\.[A-Za-z_])(?:` + goPackageAtCaptureEnd + `|` + goPackageInMapKey + `|` + goPackageInNew + `|` + goPackageAtLineEnd + `)` + goNotPackage
 )
 
+// The numeric types of the Rust grammar, as it lists them for a type and for
+// the suffix of a number. rustNumberTail is what its decimal rule can take
+// after "0.": more digits, an exponent and a suffix. With one of these the
+// rule reads a float (0.e1, 0._1, 0.f32), also where the dot is an access.
+const (
+	rustNumberTypes = `(?:f32|f64|i128|i16|i32|i64|i8|isize|u128|u16|u32|u64|u8|usize)`
+	rustNumberTail  = `(?:[\d_]+(?:[Ee][+-]?[\d_]+)?` + rustNumberTypes + `?|[Ee][+-]?[\d_]+` + rustNumberTypes + `?|` + rustNumberTypes + `)\b`
+)
+
 var injections = []injection{
 	// Self and self share variable.language.self.rust, the anonymous lifetime
 	// '_ shares the scope of 'a. Copies of lvariables and lifetimes. Raw strings
@@ -134,10 +143,10 @@ var injections = []injection{
 	// no strings, so the copy does not start one after a name (Encode<"x">).
 	//
 	// The region of a generic type (Vec<T>) has no scope, and inside it the
-	// grammar has no calls. Copy of that region with a marker around its
-	// content: rust-self.json stays out of it. Self, Some, None, Ok, Err and
-	// names in capitals do not start the copy, because other rules of the
-	// grammar take them first.
+	// grammar has no calls and no numbers. Copy of that region with a marker
+	// around its content: rust-self.json stays out of it. Self, Some, None,
+	// Ok, Err and names in capitals do not start the copy, because other
+	// rules of the grammar take them first.
 	{
 		file:     "rust.json",
 		injectTo: []string{"source.rust"},
@@ -223,13 +232,15 @@ var injections = []injection{
 	// (#[instrument(skip(self))]) and extern crate self stay out: there the
 	// grammar gives self no scope of its own.
 	//
-	// One more copy lives here, because it needs the same selector and each
+	// Two more copies live here, because they need the same selector and each
 	// injection grammar costs one more search at each token. Fn(A) -> B is a
 	// trait, but the call rule takes every name before a parenthesis. Copy of
 	// the first meta.function.call rule for the six Fn traits, the only traits
 	// with this syntax; after :: the name is an enum variant (ItemKind::Fn).
-	// Generics have no call rule in the grammar, so the marker of rust.json
-	// keeps the copy out of them.
+	// In x.0.len() the decimal rule takes "0." as a float. Copy of that match
+	// for a number before a name: there the dot is always an access. Generics
+	// have neither rule in the grammar, so the marker of rust.json keeps the
+	// copies out of them.
 	{
 		file:     "rust-self.json",
 		injectTo: []string{"source.rust"},
@@ -246,6 +257,9 @@ var injections = []injection{
 				{Include: "source.rust#lvariables"}, {Include: "source.rust#constants"}, {Include: "source.rust#gtypes"}, {Include: "source.rust#functions"},
 				{Include: "source.rust#lifetimes"}, {Include: "source.rust#macros"}, {Include: "source.rust#namespaces"}, {Include: "source.rust#punctuation"},
 				{Include: "source.rust#strings"}, {Include: "source.rust#types"}, {Include: "source.rust#variables"},
+			}},
+			{Match: `\b(\d[\d_]*)(\.)(?=[A-Za-z_])(?!` + rustNumberTail + `)`, Name: "constant.numeric.decimal.rust", Captures: map[string]rule{
+				"2": {Name: metaPunctuation + " punctuation.separator.dot.decimal.rust"},
 			}},
 		},
 	},

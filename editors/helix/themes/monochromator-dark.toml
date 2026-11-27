@@ -65,7 +65,7 @@
 "ui.text.focus" = { fg = "fg", bg = "bg_selection" }
 "ui.text.inactive" = { fg = "fg_muted" }
 "ui.virtual" = { fg = "fg_faint" }
-"ui.virtual.inlay-hint" = { fg = "fg_muted", bg = "inlay_hint" }
+"ui.virtual.inlay-hint" = { fg = "inlay_hint_text", bg = "inlay_hint" }
 "ui.virtual.jump-label" = { fg = "bg", bg = "accent", modifiers = ["bold"] }
 "ui.virtual.ruler" = { bg = "bg_secondary" }
 "ui.window" = { fg = "border" }
@@ -86,7 +86,8 @@ fg_contrast = "#ffffff"
 fg_faint = "#2e2e31"
 fg_muted = "#808087"
 green = "#30df81"
-inlay_hint = "#202024"
+inlay_hint = "#2d2d32"
+inlay_hint_text = "#a3a4a8"
 orange = "#ffae49"
 red = "#ff4a4b"
 selection = "#063954"

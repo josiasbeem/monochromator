@@ -21,7 +21,8 @@ local c = {
   fg_muted = "#76767d",
   fold = "#f7f7f8",
   green = "#006032",
-  inlay_hint = "#f7f7f8",
+  inlay_hint = "#e2e2e5",
+  inlay_hint_text = "#5d5d61",
   magenta = "#8714a9",
   orange = "#8d3800",
   red = "#aa0012",
@@ -281,7 +282,7 @@ set(0, "Function", { fg = c.fg, nocombine = true })
 set(0, "Identifier", { fg = c.fg, nocombine = true })
 set(0, "LineNr", { fg = c.fg_muted })
 set(0, "LspCodeLens", { fg = c.fg_muted })
-set(0, "LspInlayHint", { fg = c.fg_muted, bg = c.inlay_hint })
+set(0, "LspInlayHint", { fg = c.inlay_hint_text, bg = c.inlay_hint })
 set(0, "LspReferenceRead", { bg = c.reference })
 set(0, "LspReferenceText", { bg = c.reference })
 set(0, "LspReferenceWrite", { bg = c.reference_write })

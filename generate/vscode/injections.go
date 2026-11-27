@@ -144,9 +144,9 @@ var injections = []injection{
 	//
 	// The region of a generic type (Vec<T>) has no scope, and inside it the
 	// grammar has no calls and no numbers. Copy of that region with a marker
-	// around its content: rust-self.json stays out of it. Self, Some, None,
-	// Ok, Err and names in capitals do not start the copy, because other
-	// rules of the grammar take them first.
+	// around its content: rust-self.json and rust-path.json stay out of it.
+	// Self, Some, None, Ok, Err and names in capitals do not start the copy,
+	// because other rules of the grammar take them first.
 	{
 		file:     "rust.json",
 		injectTo: []string{"source.rust"},
@@ -260,6 +260,27 @@ var injections = []injection{
 			}},
 			{Match: `\b(\d[\d_]*)(\.)(?=[A-Za-z_])(?!` + rustNumberTail + `)`, Name: "constant.numeric.decimal.rust", Captures: map[string]rule{
 				"2": {Name: metaPunctuation + " punctuation.separator.dot.decimal.rust"},
+			}},
+		},
+	},
+	// A type before :: (Vec::new, Ordering::Less, u8::MAX) has the scope of a
+	// type only on the top level. In the arguments of a call, in a signature
+	// and in use the namespace rule of the grammar comes first, and the type
+	// looks like a module. Copy of namespaces for names with a capital and for
+	// the primitive types, only in these three regions. The lookaheads leave
+	// the names that other rules of the grammar take first there: Self, Some,
+	// constants in capitals, a call with a turbofish. A primitive type after
+	// :: is a module (std::str::from_utf8). Generics and the body of an enum
+	// use other rule lists, where the type rule comes first; the markers keep
+	// the copy out of them.
+	{
+		file:     "rust-path.json",
+		injectTo: []string{"source.rust"},
+		selector: "L:(meta.function.call.rust | meta.function.definition.rust | meta.use.rust) - (comment | string | meta.attribute | " + metaGenerics + " | " + metaEnumBody + ")",
+		patterns: []rule{
+			{Match: `\b((?!(?:Self|Some|None|Ok|Err)\b|[A-Z]{2}[A-Z0-9_]*\b)_?[A-Z][A-Za-z0-9_]*|(?<!::)(?:bool|char|str|` + rustNumberTypes + `))(?!::<.*>\()(::)`, Captures: map[string]rule{
+				"1": {Name: metaType + " entity.name.namespace.rust"},
+				"2": {Name: "keyword.operator.namespace.rust"},
 			}},
 		},
 	},

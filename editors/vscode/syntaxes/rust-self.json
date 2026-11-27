@@ -1,10 +1,85 @@
 {
 	"scopeName": "monochromator.injection.rust-self",
-	"injectionSelector": "L:source.rust - (comment | string | meta.use | meta.import | meta.attribute)",
+	"injectionSelector": "L:source.rust - (comment | string | meta.use | meta.import | meta.attribute | meta.generics.monochromator)",
 	"patterns": [
 		{
 			"match": "\\bself\\b(?!\\s*(?:\\.|::))",
 			"name": "meta.name.monochromator variable.language.self.rust"
+		},
+		{
+			"begin": "\\b(Fn|FnMut|FnOnce|AsyncFn|AsyncFnMut|AsyncFnOnce)(\\()(?<!::(?:Fn|FnMut|FnOnce|AsyncFn|AsyncFnMut|AsyncFnOnce)\\()",
+			"end": "\\)",
+			"name": "meta.function.call.rust",
+			"contentName": "meta.fnarguments.monochromator",
+			"beginCaptures": {
+				"1": {
+					"name": "meta.type.monochromator entity.name.function.rust"
+				},
+				"2": {
+					"name": "punctuation.brackets.round.rust"
+				}
+			},
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.brackets.round.rust"
+				}
+			},
+			"patterns": [
+				{
+					"include": "source.rust#block-comments"
+				},
+				{
+					"include": "source.rust#comments"
+				},
+				{
+					"include": "source.rust#attributes"
+				},
+				{
+					"include": "source.rust#keywords"
+				},
+				{
+					"include": "source.rust#lvariables"
+				},
+				{
+					"include": "source.rust#constants"
+				},
+				{
+					"include": "source.rust#gtypes"
+				},
+				{
+					"include": "source.rust#functions"
+				},
+				{
+					"include": "source.rust#lifetimes"
+				},
+				{
+					"include": "source.rust#macros"
+				},
+				{
+					"include": "source.rust#namespaces"
+				},
+				{
+					"include": "source.rust#punctuation"
+				},
+				{
+					"include": "source.rust#strings"
+				},
+				{
+					"include": "source.rust#types"
+				},
+				{
+					"include": "source.rust#variables"
+				}
+			]
+		},
+		{
+			"match": "\\b(\\d[\\d_]*)(\\.)(?=[A-Za-z_])(?!(?:[\\d_]+(?:[Ee][+-]?[\\d_]+)?(?:f32|f64|i128|i16|i32|i64|i8|isize|u128|u16|u32|u64|u8|usize)?|[Ee][+-]?[\\d_]+(?:f32|f64|i128|i16|i32|i64|i8|isize|u128|u16|u32|u64|u8|usize)?|(?:f32|f64|i128|i16|i32|i64|i8|isize|u128|u16|u32|u64|u8|usize))\\b)",
+			"name": "constant.numeric.decimal.rust",
+			"captures": {
+				"2": {
+					"name": "meta.punctuation.monochromator punctuation.separator.dot.decimal.rust"
+				}
+			}
 		}
 	]
 }

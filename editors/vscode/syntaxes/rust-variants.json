@@ -1,9 +1,9 @@
 {
 	"scopeName": "monochromator.injection.rust-variants",
-	"injectionSelector": "L:source.rust - (comment | string | meta.function.definition | meta.attribute | meta.use)",
+	"injectionSelector": "L:source.rust - (comment | string | meta.function.definition | meta.attribute | meta.use | meta.generics.monochromator | meta.fnarguments.monochromator)",
 	"patterns": [
 		{
-			"match": "(?<=(?:^|[^A-Za-z0-9_])(?:[A-Z][A-Za-z0-9_]+|Self)::)(?=(?!(?:Some|None|Ok|Err)\\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\\b\\s*(?:=>|\\||\\)|,|;|\\}|\\]|\\.|\\{|==|!=|if\\b|$))(?<!\\bsuper::(?:[A-Za-z_]\\w*::)*)(?<!(?:->|<|\\bas|\\bimpl|\\bfor|\\bdyn|&|\\btype\\s+\\w+\\s*=)\\s*(?:&\\s*|mut\\s+)*(?:[A-Za-z_]\\w*::)+)(?!(?:Some|None|Ok|Err)\\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\\b",
+			"match": "(?<=(?:^|[^A-Za-z0-9_])(?:[A-Z][A-Za-z0-9_]+|Self)::)(?=(?!(?:Some|None|Ok|Err)\\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\\b\\s*(?:=|\\||\\)|,|;|\\}|\\]|\\.|\\{|!=|&&|as\\b|if\\b|$))(?<!\\bsuper::(?:[A-Za-z_]\\w*::)*)(?<!(?:->\\s*|<|\\b(?:as|impl|for|dyn)\\s+|:\\s*&\\s*|\\btype\\s+\\w+\\s*=\\s*)(?:&\\s*|mut\\s+)*(?:[A-Za-z_]\\w*::)+)(?:(?<=(?:\\blet\\s+|\\|\\s*)(?:[A-Za-z_]\\w*::)+)|(?![A-Za-z0-9_]+\\s*=(?![=>])))(?!(?:Some|None|Ok|Err)\\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\\b",
 			"name": "meta.constructor.monochromator entity.name.type.rust"
 		},
 		{

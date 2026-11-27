@@ -1,0 +1,17 @@
+{
+	"scopeName": "monochromator.injection.rust-path",
+	"injectionSelector": "L:(meta.function.call.rust | meta.function.definition.rust | meta.use.rust) - (comment | string | meta.attribute | meta.generics.monochromator | meta.enumbody.monochromator)",
+	"patterns": [
+		{
+			"match": "\\b((?!(?:Self|Some|None|Ok|Err)\\b|[A-Z]{2}[A-Z0-9_]*\\b)_?[A-Z][A-Za-z0-9_]*|(?<!::)(?:bool|char|str|(?:f32|f64|i128|i16|i32|i64|i8|isize|u128|u16|u32|u64|u8|usize)))(?!::<.*>\\()(::)",
+			"captures": {
+				"1": {
+					"name": "meta.type.monochromator entity.name.namespace.rust"
+				},
+				"2": {
+					"name": "keyword.operator.namespace.rust"
+				}
+			}
+		}
+	]
+}

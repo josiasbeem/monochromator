@@ -16,6 +16,40 @@
 					"name": "punctuation.definition.interpolation.rust"
 				}
 			}
+		},
+		{
+			"match": "(\\\\)(x)([89a-fA-F][0-9a-fA-F])",
+			"captures": {
+				"1": {
+					"name": "constant.character.escape.rust constant.character.escape.backslash.rust"
+				},
+				"2": {
+					"name": "constant.character.escape.rust"
+				},
+				"3": {
+					"name": "meta.placeholder.monochromator"
+				}
+			}
+		},
+		{
+			"match": "(\\\\)(u)((\\{)(?![0-9a-fA-F]{4,6}\\})[0-9a-fA-F_]+(\\}))",
+			"captures": {
+				"1": {
+					"name": "constant.character.escape.rust constant.character.escape.backslash.rust"
+				},
+				"2": {
+					"name": "constant.character.escape.rust"
+				},
+				"3": {
+					"name": "meta.interpolation.rust meta.placeholder.monochromator"
+				},
+				"4": {
+					"name": "punctuation.definition.interpolation.rust"
+				},
+				"5": {
+					"name": "punctuation.definition.interpolation.rust"
+				}
+			}
 		}
 	]
 }

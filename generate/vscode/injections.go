@@ -179,6 +179,11 @@ var injections = []injection{
 	},
 	// The format spec in {c:?} sits in one token with the name. Copy of
 	// interpolations, without {{ and without spaces in the spec.
+	//
+	// The escape rule of the grammar knows \x only up to \x7f and \u{…} only
+	// with four to six digits. For all other forms it takes \x or \u alone:
+	// the digits stay text of the string, and {e9} becomes an interpolation.
+	// Copies of these matches with a marker around the rest of the escape.
 	{
 		file:     "rust-string.json",
 		injectTo: []string{"source.rust"},
@@ -188,6 +193,37 @@ var injections = []injection{
 				"1": {Name: "punctuation.definition.interpolation.rust"},
 				"2": {Name: metaPlaceholder},
 				"3": {Name: "punctuation.definition.interpolation.rust"},
+			}},
+			{Match: `(\\)(x)([89a-fA-F][0-9a-fA-F])`, Captures: map[string]rule{
+				"1": {Name: "constant.character.escape.rust constant.character.escape.backslash.rust"},
+				"2": {Name: "constant.character.escape.rust"},
+				"3": {Name: metaPlaceholder},
+			}},
+			{Match: `(\\)(u)((\{)(?![0-9a-fA-F]{4,6}\})[0-9a-fA-F_]+(\}))`, Captures: map[string]rule{
+				"1": {Name: "constant.character.escape.rust constant.character.escape.backslash.rust"},
+				"2": {Name: "constant.character.escape.rust"},
+				"3": {Name: "meta.interpolation.rust " + metaPlaceholder},
+				"4": {Name: "punctuation.definition.interpolation.rust"},
+				"5": {Name: "punctuation.definition.interpolation.rust"},
+			}},
+		},
+	},
+	// The same two escapes in a char ('\u{e9}', b'\xff'). A char has no
+	// interpolation: there the rest of the escape is text of the char.
+	{
+		file:     "rust-char.json",
+		injectTo: []string{"source.rust"},
+		selector: "L:string.quoted.single.char.rust",
+		patterns: []rule{
+			{Match: `(\\)(x)([89a-fA-F][0-9a-fA-F])`, Captures: map[string]rule{
+				"1": {Name: "constant.character.escape.rust constant.character.escape.backslash.rust"},
+				"2": {Name: "constant.character.escape.rust"},
+				"3": {Name: metaPlaceholder},
+			}},
+			{Match: `(\\)(u)(\{(?![0-9a-fA-F]{4,6}\})[0-9a-fA-F_]+\})`, Captures: map[string]rule{
+				"1": {Name: "constant.character.escape.rust constant.character.escape.backslash.rust"},
+				"2": {Name: "constant.character.escape.rust"},
+				"3": {Name: metaPlaceholder},
 			}},
 		},
 	},

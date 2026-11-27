@@ -29,6 +29,7 @@ const (
 	fgMuted     color = "fg_muted"
 	green       color = "green"
 	inlayHint   color = "inlay_hint"
+	inlayText   color = "inlay_hint_text"
 	orange      color = "orange"
 	red         color = "red"
 	selection   color = "selection"
@@ -150,7 +151,7 @@ func buildUI(jumpLabel color) map[string]style {
 		"ui.text.focus":            {fg: fg, bg: bgSelection},
 		"ui.text.inactive":         {fg: fgMuted},
 		"ui.virtual":               {fg: fgFaint},
-		"ui.virtual.inlay-hint":    {fg: fgMuted, bg: inlayHint},
+		"ui.virtual.inlay-hint":    {fg: inlayText, bg: inlayHint},
 		"ui.virtual.jump-label":    {fg: bg, bg: jumpLabel, modifiers: []modifier{bold}},
 		"ui.virtual.ruler":         {bg: bgSecondary},
 		"ui.window":                {fg: border},
@@ -160,7 +161,7 @@ func buildUI(jumpLabel color) map[string]style {
 
 // Helix has no alpha channel. The generator mixes the transparent VS Code
 // colors with the background. 0x4d is about 30%.
-func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]string, error) {
+func buildPalette(p palette.Palette, accentHex string) (map[color]string, error) {
 	colors := map[color]string{
 		bg:          p.BG,
 		bgLine:      p.BGLine,
@@ -172,7 +173,6 @@ func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]s
 		fgContrast:  p.FGContrast,
 		fgMuted:     p.FGMuted,
 		green:       p.Green,
-		inlayHint:   p.BGSecondary,
 		orange:      p.Orange,
 		red:         p.Red,
 		selection:   p.BGSelection,
@@ -184,13 +184,18 @@ func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]s
 	}
 	colors[fgFaint] = faintHex
 
-	if mode == "light" {
-		inlayHex, err := blend(p.BGSecondary, p.BG, 0x80)
-		if err != nil {
-			return nil, fmt.Errorf("mixing inlay hint color: %w", err)
-		}
-		colors[inlayHint] = inlayHex
+	// The box of an inlay hint is 75% of the selection gray, as in VS Code.
+	// The text sits on the box, so the box is its background in the mix.
+	inlayHex, err := blend(p.BGSelection, p.BG, 0xbf)
+	if err != nil {
+		return nil, fmt.Errorf("mixing inlay hint color: %w", err)
 	}
+	colors[inlayHint] = inlayHex
+	inlayTextHex, err := blend(p.FG, inlayHex, 0xbf)
+	if err != nil {
+		return nil, fmt.Errorf("mixing inlay hint text color: %w", err)
+	}
+	colors[inlayText] = inlayTextHex
 
 	if accentHex != "" {
 		selectionHex, err := blend(accentHex, p.BG, 0x4d)
@@ -303,7 +308,7 @@ func Generate(cfg *palette.Config, outputDir string) error {
 	for _, mode := range []string{"dark", "light"} {
 		p := cfg.Palettes[mode]
 
-		colors, err := buildPalette(mode, p, "")
+		colors, err := buildPalette(p, "")
 		if err != nil {
 			return fmt.Errorf("building %s plain palette: %w", mode, err)
 		}
@@ -325,7 +330,7 @@ func Generate(cfg *palette.Config, outputDir string) error {
 				fileName += "-" + v.Name
 			}
 
-			colors, err := buildPalette(mode, p, accentHex)
+			colors, err := buildPalette(p, accentHex)
 			if err != nil {
 				return fmt.Errorf("building %s palette: %w", fileName, err)
 			}

@@ -549,8 +549,8 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"editorIndentGuide.activeBackground":                  p.FGMuted,
 		"editorIndentGuide.background":                        p.FGMuted + "50",
 		"editorInfo.foreground":                               p.Blue,
-		"editorInlayHint.background":                          palette.Pick(mode, p.BGSecondary, p.BGSecondary+"80"),
-		"editorInlayHint.foreground":                          p.FGMuted,
+		"editorInlayHint.background":                          p.BGSelection + "bf", // The box shows that a hint is no code.
+		"editorInlayHint.foreground":                          p.FG + "bf",          // Brighter than punctuation, dimmer than code: easy to read on the box.
 		"editorLightBulb.foreground":                          p.FGMuted,
 		"editorLightBulbAi.foreground":                        p.FGMuted,
 		"editorLightBulbAutoFix.foreground":                   p.FGMuted,

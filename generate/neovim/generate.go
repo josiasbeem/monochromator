@@ -36,6 +36,7 @@ const (
 	fold           color = "fold"
 	green          color = "green"
 	inlayHint      color = "inlay_hint"
+	inlayText      color = "inlay_hint_text"
 	magenta        color = "magenta"
 	orange         color = "orange"
 	red            color = "red"
@@ -415,7 +416,7 @@ func buildUI() map[string]style {
 		"Folded":                {fg: fgMuted, bg: fold},
 		"LineNr":                {fg: fgMuted},
 		"LspCodeLens":           {fg: fgMuted},
-		"LspInlayHint":          {fg: fgMuted, bg: inlayHint},
+		"LspInlayHint":          {fg: inlayText, bg: inlayHint},
 		"LspReferenceRead":      {bg: reference},
 		"LspReferenceText":      {bg: reference},
 		"LspReferenceWrite":     {bg: referenceWrite},
@@ -479,7 +480,6 @@ func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]s
 		fgContrast:    p.FGContrast,
 		fgMuted:       p.FGMuted,
 		green:         p.Green,
-		inlayHint:     p.BGSecondary,
 		magenta:       p.Magenta,
 		orange:        p.Orange,
 		red:           p.Red,
@@ -502,12 +502,10 @@ func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]s
 		{diffTextAdd, p.Green, 0x4d},
 		{fgFaint, p.FGMuted, 0x50},
 		{fold, p.BGSecondary, 0x80},
+		{inlayHint, p.BGSelection, 0xbf},
 		{reference, p.BGSelection, 0x80},
 		{referenceWrite, p.Blue, 0x40},
 		{search, p.BGSelection, 0xbf},
-	}
-	if mode == "light" {
-		mixes = append(mixes, mix{inlayHint, p.BGSecondary, 0x80})
 	}
 	if accentHex != "" {
 		colors[accent] = accentHex
@@ -521,6 +519,14 @@ func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]s
 		}
 		colors[m.name] = hex
 	}
+
+	// The text of an inlay hint sits on its box, so the box is its
+	// background in the mix.
+	inlayTextHex, err := blend(p.FG, colors[inlayHint], 0xbf)
+	if err != nil {
+		return nil, fmt.Errorf("mixing %s: %w", inlayText, err)
+	}
+	colors[inlayText] = inlayTextHex
 	return colors, nil
 }
 

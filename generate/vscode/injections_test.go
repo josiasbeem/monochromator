@@ -5,11 +5,15 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
 	"generate/palette"
 )
+
+// The markers only keep other injections out of a region.
+var markerScopes = []string{metaRawString, metaTypeOperator, metaEnumBody, metaGenerics}
 
 type packageGrammar struct {
 	ScopeName string   `json:"scopeName"`
@@ -122,7 +126,7 @@ func TestInjectionGrammars(t *testing.T) {
 			found := map[string]bool{}
 			monochromatorScopes(grammar, found)
 			for scope := range found {
-				if scope != metaRawString && scope != metaTypeOperator && scope != metaEnumBody && !styled[scope] {
+				if !slices.Contains(markerScopes, scope) && !styled[scope] {
 					t.Errorf("%s has no rule in the theme", scope)
 				}
 			}

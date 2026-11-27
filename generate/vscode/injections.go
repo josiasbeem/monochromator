@@ -26,6 +26,7 @@ const (
 	metaRawString    = "meta.rawstring.monochromator"    // marker without a style
 	metaTypeOperator = "meta.typeoperator.monochromator" // marker without a style
 	metaEnumBody     = "meta.enumbody.monochromator"     // marker without a style
+	metaGenerics     = "meta.generics.monochromator"     // marker without a style
 )
 
 // An injection adds patterns to the grammar that VS Code uses for a language;
@@ -131,11 +132,26 @@ var injections = []injection{
 	// share the scope of normal strings but have no interpolation: the marker
 	// keeps rust-string.json out of them. Inside generics the Rust grammar has
 	// no strings, so the copy does not start one after a name (Encode<"x">).
+	//
+	// The region of a generic type (Vec<T>) has no scope, and inside it the
+	// grammar has no calls. Copy of that region with a marker around its
+	// content: rust-self.json stays out of it. Self, Some, None, Ok, Err and
+	// names in capitals do not start the copy, because other rules of the
+	// grammar take them first.
 	{
 		file:     "rust.json",
 		injectTo: []string{"source.rust"},
 		selector: "L:source.rust - (comment | string)",
 		patterns: []rule{
+			{Begin: `\b(?!(?:Self|Some|None|Ok|Err)\b|[A-Z]{2}[A-Z0-9_]*\b)(_?[A-Z][A-Za-z0-9_]*)(<)`, End: `>`, ContentName: metaGenerics, BeginCaptures: map[string]rule{
+				"1": {Name: "entity.name.type.rust"},
+				"2": {Name: "punctuation.brackets.angle.rust"},
+			}, EndCaptures: map[string]rule{
+				"0": {Name: "punctuation.brackets.angle.rust"},
+			}, Patterns: []rule{
+				{Include: "source.rust#block-comments"}, {Include: "source.rust#comments"}, {Include: "source.rust#keywords"}, {Include: "source.rust#lvariables"},
+				{Include: "source.rust#lifetimes"}, {Include: "source.rust#punctuation"}, {Include: "source.rust#types"}, {Include: "source.rust#variables"},
+			}},
 			{Match: `\bSelf\b`, Name: metaType + " variable.language.self.rust"},
 			{Match: `(')(_)(?!')\b`, Captures: map[string]rule{
 				"1": {Name: "punctuation.definition.lifetime.rust"},
@@ -206,12 +222,31 @@ var injections = []injection{
 	// stays dim like super. Copy of lvariables with a lookahead. Attributes
 	// (#[instrument(skip(self))]) and extern crate self stay out: there the
 	// grammar gives self no scope of its own.
+	//
+	// One more copy lives here, because it needs the same selector and each
+	// injection grammar costs one more search at each token. Fn(A) -> B is a
+	// trait, but the call rule takes every name before a parenthesis. Copy of
+	// the first meta.function.call rule for the six Fn traits, the only traits
+	// with this syntax; after :: the name is an enum variant (ItemKind::Fn).
+	// Generics have no call rule in the grammar, so the marker of rust.json
+	// keeps the copy out of them.
 	{
 		file:     "rust-self.json",
 		injectTo: []string{"source.rust"},
-		selector: "L:source.rust - (comment | string | meta.use | meta.import | meta.attribute)",
+		selector: "L:source.rust - (comment | string | meta.use | meta.import | meta.attribute | " + metaGenerics + ")",
 		patterns: []rule{
 			{Match: `\bself\b(?!\s*(?:\.|::))`, Name: metaName + " variable.language.self.rust"},
+			{Begin: `\b(Fn|FnMut|FnOnce|AsyncFn|AsyncFnMut|AsyncFnOnce)(\()(?<!::(?:Fn|FnMut|FnOnce|AsyncFn|AsyncFnMut|AsyncFnOnce)\()`, End: `\)`, Name: "meta.function.call.rust", BeginCaptures: map[string]rule{
+				"1": {Name: metaType + " entity.name.function.rust"},
+				"2": {Name: "punctuation.brackets.round.rust"},
+			}, EndCaptures: map[string]rule{
+				"0": {Name: "punctuation.brackets.round.rust"},
+			}, Patterns: []rule{
+				{Include: "source.rust#block-comments"}, {Include: "source.rust#comments"}, {Include: "source.rust#attributes"}, {Include: "source.rust#keywords"},
+				{Include: "source.rust#lvariables"}, {Include: "source.rust#constants"}, {Include: "source.rust#gtypes"}, {Include: "source.rust#functions"},
+				{Include: "source.rust#lifetimes"}, {Include: "source.rust#macros"}, {Include: "source.rust#namespaces"}, {Include: "source.rust#punctuation"},
+				{Include: "source.rust#strings"}, {Include: "source.rust#types"}, {Include: "source.rust#variables"},
+			}},
 		},
 	},
 	// The C grammar gives the name after struct, union and enum, the library

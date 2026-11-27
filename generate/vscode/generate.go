@@ -377,6 +377,7 @@ var scopeUnderlineText = []string{
 	"keyword.type.zig",
 	"meta.function.decorator meta.function-call.arguments support.type",
 	metaType,
+	metaType + " entity.name.function",
 	metaType + " variable.language.self",
 	metaType + " variable.language.swift",
 	metaType + " variable.other.object.java",

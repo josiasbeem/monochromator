@@ -136,6 +136,26 @@ const (
 	rustNumberTail  = `(?:[\d_]+(?:[Ee][+-]?[\d_]+)?` + rustNumberTypes + `?|[Ee][+-]?[\d_]+` + rustNumberTypes + `?|` + rustNumberTypes + `)\b`
 )
 
+// The name of an own enum variant has a lowercase letter: a name in capitals
+// after :: is a constant (u8::MAX). Some, None, Ok and Err have rules of
+// their own in the grammar. rustVariantUse finds the name after X:: or Self::
+// in a value or a pattern. One regex, because each pattern of an injection
+// costs one more search at each position.
+const (
+	rustVariantName = `(?!(?:Some|None|Ok|Err)\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\b`
+	rustVariantUse  = `(?<=(?:^|[^A-Za-z0-9_])(?:[A-Z][A-Za-z0-9_]+|Self)::)` + // after X:: or Self::
+		`(?=` + rustVariantName + `\s*(?:=|\||\)|,|;|\}|\]|\.|\{|!=|&&|as\b|if\b|$))` + // before a token that can follow a value or a pattern
+		`(?<!\bsuper::(?:[A-Za-z_]\w*::)*)` + // not after a super:: path
+		// Not in a type position: after ->, <, as, impl, for, dyn and type X =,
+		// and a reference after a colon (x: &X::A).
+		`(?<!(?:->\s*|<|\b(?:as|impl|for|dyn)\s+|:\s*&\s*|\btype\s+\w+\s*=\s*)(?:&\s*|mut\s+)*(?:[A-Za-z_]\w*::)+)` +
+		// Before a single = the name is a variant only in a let pattern (if let
+		// X::A = v, also after |); elsewhere it is the type of a declaration
+		// (let v: X::A =).
+		`(?:(?<=(?:\blet\s+|\|\s*)(?:[A-Za-z_]\w*::)+)|(?![A-Za-z0-9_]+\s*=(?![=>])))` +
+		rustVariantName
+)
+
 var injections = []injection{
 	// Self and self share variable.language.self.rust, the anonymous lifetime
 	// '_ shares the scope of 'a. Copies of lvariables and lifetimes. Raw strings
@@ -228,32 +248,24 @@ var injections = []injection{
 		},
 	},
 	// Own enum variants look like constructors; the Rust grammar gives them
-	// the scope of a type. A use: a name after X:: or Self:: in a value or a
-	// pattern, not in a type position and not after a super:: path. A
-	// declaration: a name at the start of an entry in the body of enum Name.
-	// The copy of that { is a region with a marker, and #braces keeps the
-	// inner { } of a struct variant inside it. Some, None, Ok and Err have
-	// rules of their own.
-	//
-	// The type positions that the use pattern leaves: after ->, <, as, impl,
-	// for, dyn and type X =, and a reference after a colon (x: &X::A). Before
-	// a single = the name is a variant only in a let pattern (if let X::A = v,
-	// also after |); elsewhere it is the type of a declaration (let v: X::A =).
-	// Generics and the arguments of Fn(...) hold only types: the markers keep
-	// this grammar out of them.
+	// the scope of a type. A use: see rustVariantUse. A declaration: a name at
+	// the start of an entry in the body of enum Name. The copy of that { is a
+	// region with a marker, and #braces keeps the inner { } of a struct
+	// variant inside it. Generics and the arguments of Fn(...) hold only
+	// types: the markers keep this grammar out of them.
 	{
 		file:     "rust-variants.json",
 		injectTo: []string{"source.rust"},
 		selector: "L:source.rust - (comment | string | meta.function.definition | meta.attribute | meta.use | " + metaGenerics + " | " + metaFnArguments + ")",
 		patterns: []rule{
-			{Match: `(?<=(?:^|[^A-Za-z0-9_])(?:[A-Z][A-Za-z0-9_]+|Self)::)(?=(?!(?:Some|None|Ok|Err)\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\b\s*(?:=|\||\)|,|;|\}|\]|\.|\{|!=|&&|as\b|if\b|$))(?<!\bsuper::(?:[A-Za-z_]\w*::)*)(?<!(?:->\s*|<|\b(?:as|impl|for|dyn)\s+|:\s*&\s*|\btype\s+\w+\s*=\s*)(?:&\s*|mut\s+)*(?:[A-Za-z_]\w*::)+)(?:(?<=(?:\blet\s+|\|\s*)(?:[A-Za-z_]\w*::)+)|(?![A-Za-z0-9_]+\s*=(?![=>])))(?!(?:Some|None|Ok|Err)\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\b`, Name: metaConstructor + " entity.name.type.rust"},
+			{Match: rustVariantUse, Name: metaConstructor + " entity.name.type.rust"},
 			{Begin: `(?<=\benum\s+_?[A-Z][A-Za-z0-9_]*\s*(?:<[^{};]*>)?\s*(?:where\b[^{};]*)?)\{`, End: `\}`, ContentName: metaEnumBody, BeginCaptures: map[string]rule{
 				"0": {Name: "punctuation.brackets.curly.rust"},
 			}, EndCaptures: map[string]rule{
 				"0": {Name: "punctuation.brackets.curly.rust"},
 			}, Patterns: []rule{
 				{Include: "#braces"},
-				{Match: `(?:(?<=[{,\]])|^)\s*((?!(?:Some|None|Ok|Err)\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\b)(?!\s*\()`, Captures: map[string]rule{
+				{Match: `(?:(?<=[{,\]])|^)\s*(` + rustVariantName + `)(?!\s*\()`, Captures: map[string]rule{
 					"1": {Name: metaConstructor + " entity.name.type.rust"},
 				}},
 				{Include: "source.rust"},

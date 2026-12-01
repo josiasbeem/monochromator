@@ -4,6 +4,20 @@ This file shows all important changes to the Monochromator extension for VS Code
 
 The format of this file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.37.0] - 2026-12-01
+
+### Changed
+
+- More contrast for inlay hints, for the text and for the box
+
+### Fixed
+
+- Rust types before `::` (`map(String::from)`) were not underlined inside calls, function signatures, and `use` declarations
+- Rust escapes such as `\xff` and `\u{e9}` were not fully underlined
+- The dot after a Rust tuple index (`self.0.len()`) was not gray
+- Rust `Fn` traits (`impl Fn(u8) -> bool`) were italic like calls, not underlined like types
+- Some Rust enum variants were not italic, for example `&Kind::Unit` and `Kind::Unit as u8`
+
 ## [0.36.2] - 2026-11-16
 
 ### Fixed
@@ -756,6 +770,7 @@ The format of this file follows [Keep a Changelog](https://keepachangelog.com/en
 - Monochromator Dark
 - Monochromator Light
 
+[0.37.0]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.36.2...vscode/v0.37.0
 [0.36.2]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.36.1...vscode/v0.36.2
 [0.36.1]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.36.0...vscode/v0.36.1
 [0.36.0]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.35.0...vscode/v0.36.0

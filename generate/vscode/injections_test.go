@@ -12,7 +12,6 @@ import (
 	"generate/palette"
 )
 
-// The markers only keep other injections out of a region.
 var markerScopes = []string{metaRawString, metaTypeOperator, metaEnumBody, metaGenerics, metaFnArguments}
 
 type packageGrammar struct {
@@ -21,7 +20,6 @@ type packageGrammar struct {
 	InjectTo  []string `json:"injectTo"`
 }
 
-// readJSON fails the test when the file is missing or is no valid JSON.
 func readJSON(t *testing.T, filePath string, value any) {
 	t.Helper()
 	data, err := os.ReadFile(filePath)
@@ -33,8 +31,6 @@ func readJSON(t *testing.T, filePath string, value any) {
 	}
 }
 
-// monochromatorScopes collects every scope with the suffix .monochromator in
-// the names and content names of a grammar.
 func monochromatorScopes(value any, found map[string]bool) {
 	switch v := value.(type) {
 	case map[string]any:

@@ -1,4 +1,5 @@
-// Package vscode generates the VS Code theme files from the palette.
+// Package vscode generates the VS Code theme files from the palette, and the
+// injection grammars.
 package vscode
 
 import (
@@ -549,8 +550,8 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"editorIndentGuide.activeBackground":                  p.FGMuted,
 		"editorIndentGuide.background":                        p.FGMuted + "50",
 		"editorInfo.foreground":                               p.Blue,
-		"editorInlayHint.background":                          p.BGSelection + "bf", // The box shows that a hint is no code.
-		"editorInlayHint.foreground":                          p.FG + "bf",          // Brighter than punctuation, dimmer than code: easy to read on the box.
+		"editorInlayHint.background":                          p.BGSelection + "bf",
+		"editorInlayHint.foreground":                          p.FG + "bf",
 		"editorLightBulb.foreground":                          p.FGMuted,
 		"editorLightBulbAi.foreground":                        p.FGMuted,
 		"editorLightBulbAutoFix.foreground":                   p.FGMuted,

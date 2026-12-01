@@ -177,10 +177,10 @@ var injections = []injection{
 			}},
 		},
 	},
-	// The format spec in {c:?} sits in one token with the name. Copy of
+	// The format spec in {c:?} is in one token with the name. Copy of
 	// interpolations, without {{ and without spaces in the spec.
 	//
-	// The escape rule of the grammar knows \x only up to \x7f and \u{…} only
+	// The escape rule of the grammar matches \x only up to \x7f and \u{...} only
 	// with four to six digits. For all other forms it takes \x or \u alone:
 	// the digits stay text of the string, and {e9} becomes an interpolation.
 	// Copies of these matches with a marker around the rest of the escape.
@@ -239,7 +239,7 @@ var injections = []injection{
 	// for, dyn and type X =, and a reference after a colon (x: &X::A). Before
 	// a single = the name is a variant only in a let pattern (if let X::A = v,
 	// also after |); elsewhere it is the type of a declaration (let v: X::A =).
-	// Generics and the arguments of Fn(…) hold only types: the markers keep
+	// Generics and the arguments of Fn(...) hold only types: the markers keep
 	// this grammar out of them.
 	{
 		file:     "rust-variants.json",
@@ -276,7 +276,7 @@ var injections = []injection{
 	// (#[instrument(skip(self))]) and extern crate self stay out: there the
 	// grammar gives self no scope of its own.
 	//
-	// Two more copies live here, because they need the same selector and each
+	// Two more copies are in this grammar: they need the same selector, and each
 	// injection grammar costs one more search at each token. Fn(A) -> B is a
 	// trait, but the call rule takes every name before a parenthesis. Copy of
 	// the first meta.function.call rule for the six Fn traits, the only traits

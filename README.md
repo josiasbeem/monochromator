@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/josiasbeem/monochromator/issues"><img src="https://img.shields.io/github/issues-raw/josiasbeem/monochromator?style=flat-square&label=Issues&color=%23e7e7e7&labelColor=%23393941&logo=github&logoColor=%23e7e7e7" alt="Issues" /></a>
-  <a href="https://open-vsx.org/extension/beem/monochromator"><img src="https://img.shields.io/open-vsx/dt/beem/monochromator?style=flat-square&label=Downloads&color=%23e7e7e7&labelColor=%23393941&logo=vscodium&logoColor=%23e7e7e7" alt="Downloads" /></a>
+  <a href="https://beem.at/monochromator/en/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fbeem.at%2Fdata%2Fmonochromator-badge.json&style=flat-square&color=%23e7e7e7&labelColor=%23393941" alt="Downloads" /></a>
   <a href="https://raw.githubusercontent.com/josiasbeem/monochromator/master/LICENSE"><img src="https://img.shields.io/badge/License-MIT-%23e7e7e7?style=flat-square&labelColor=%23393941&logo=opensourceinitiative&logoColor=%23e7e7e7" alt="License" /></a>
 </p>
 

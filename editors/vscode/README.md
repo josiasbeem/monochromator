@@ -10,6 +10,10 @@
 
 ![Screenshots](./assets/screenshots.webp)
 
+## Installation
+
+Install the extension from [Open VSX](https://open-vsx.org/extension/beem/monochromator), the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=beem.monochromator), or directly in your editor.
+
 ## Recommended Settings
 
 To make sure that the theme works correctly, add these settings to your `settings.json`:
@@ -21,6 +25,21 @@ To make sure that the theme works correctly, add these settings to your `setting
 
   // This makes sure that variables do not look similar to comments
   "editor.showUnused": false
+}
+```
+
+## Font
+
+[Monochromator Mono](https://github.com/josiasbeem/monochromator-mono) is the matching code font, and the screenshots use it. You do not need it, because the theme works with every font.
+
+Add these settings to your `settings.json`:
+
+```json
+{
+  "editor.fontFamily": "Monochromator Mono",
+
+  // This makes sure that the code ligatures stay on
+  "editor.fontLigatures": true
 }
 ```
 

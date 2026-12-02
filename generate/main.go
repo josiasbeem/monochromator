@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"generate/emacs"
 	"generate/helix"
 	"generate/neovim"
 	"generate/palette"
@@ -52,6 +53,11 @@ func run() error {
 		return err
 	}
 	fmt.Println("Generated Neovim color schemes")
+
+	if err := emacs.Generate(cfg, filepath.Join(repoRoot, "editors", "emacs", "themes")); err != nil {
+		return err
+	}
+	fmt.Println("Generated Emacs themes")
 
 	return nil
 }

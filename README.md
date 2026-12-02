@@ -24,6 +24,7 @@ Each editor has its own page with installation steps, recommended settings, and 
   <a href="./editors/vscode/README.md"><img src="https://custom-icon-badges.demolab.com/badge/VS%20Code-0078d7.svg?logo=vsc&logoColor=white&style=flat-square" alt="VS Code" /></a>
   <a href="./editors/neovim/README.md"><img src="https://img.shields.io/badge/Neovim-57A143?logo=neovim&logoColor=fff&style=flat-square" alt="Neovim" /></a>
   <a href="./editors/zed/README.md"><img src="https://img.shields.io/badge/Zed-white?logo=zedindustries&logoColor=084CCF&style=flat-square" alt="Zed" /></a>
+  <a href="./editors/emacs/README.md"><img src="https://img.shields.io/badge/Emacs-7F5AB6?logo=gnuemacs&logoColor=fff&style=flat-square" alt="Emacs" /></a>
   <a href="./editors/helix/README.md"><img src="https://img.shields.io/badge/Helix-706bc8?logo=helix&logoColor=fff&style=flat-square" alt="Helix" /></a>
 </p>
 

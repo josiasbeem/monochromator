@@ -5,6 +5,7 @@ on:
       - "zed/v*"
       - "helix/v*"
       - "neovim/v*"
+      - "emacs/v*"
 
 # Checkouts drop the token (persist-credentials: false) so build tools like npx cannot push with it.
 permissions:
@@ -239,4 +240,58 @@ jobs:
           gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/monochromator-neovim-$NEOVIM_VERSION.zip" \
             --verify-tag \
             --title "Neovim $NEOVIM_VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
+
+  emacs:
+    if: startsWith(github.ref, 'refs/tags/emacs/')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.25"
+          cache: false
+
+      - name: Generate themes
+        working-directory: generate
+        run: |
+          go build -v -o generate .
+          ./generate
+
+      - name: Get Emacs version
+        run: echo "EMACS_VERSION=$(cat editors/emacs/version.txt)" >> $GITHUB_ENV
+
+      - name: Check tag against Emacs version
+        run: |
+          if [ "$GITHUB_REF_NAME" != "emacs/v$EMACS_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $EMACS_VERSION"
+            exit 1
+          fi
+
+      - name: Upload Emacs artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: "monochromator-emacs-${{ env.EMACS_VERSION }}"
+          path: "editors/emacs/"
+
+      - name: Zip Emacs themes
+        working-directory: editors/emacs
+        run: zip -r "$RUNNER_TEMP/monochromator-emacs-$EMACS_VERSION.zip" .
+
+      - name: Get release notes from CHANGELOG
+        run: awk -v version="$EMACS_VERSION" '/^## \[/ { in_section = index($0, "## [" version "]") == 1; next } in_section' editors/emacs/CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/monochromator-emacs-$EMACS_VERSION.zip" \
+            --verify-tag \
+            --title "Emacs $EMACS_VERSION" \
             --notes-file "$RUNNER_TEMP/release-notes.md"

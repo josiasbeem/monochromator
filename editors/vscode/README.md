@@ -12,33 +12,31 @@
 
 ## Installation
 
-Install the extension from [Open VSX](https://open-vsx.org/extension/beem/monochromator), the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=beem.monochromator), or directly in your editor.
+Install the extension from [Open VSX](https://open-vsx.org/extension/beem/monochromator), the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=beem.monochromator), or directly from your editor.
 
 ## Recommended Settings
 
-To make sure that the theme works correctly, add these settings to your `settings.json`:
+For the theme to look as intended, add these settings to your `settings.json`:
 
 ```json
 {
-  // This makes sure that string interpolation delimiters look correct
+  // Keeps string interpolation delimiters looking right
   "editor.bracketPairColorization.enabled": false,
 
-  // This makes sure that variables do not look similar to comments
+  // Keeps unused variables from looking like comments
   "editor.showUnused": false
 }
 ```
 
 ## Font
 
-[Monochromator Mono](https://github.com/josiasbeem/monochromator-mono) is the matching code font, and the screenshots use it. You do not need it, because the theme works with every font.
+[Monochromator Mono](https://github.com/josiasbeem/monochromator-mono) is the matching code font, and the screenshots use it. It's optional, since the theme works with any font.
 
-Add these settings to your `settings.json`:
+To use it, add these settings to your `settings.json`:
 
 ```json
 {
   "editor.fontFamily": "Monochromator Mono",
-
-  // This makes sure that the code ligatures stay on
   "editor.fontLigatures": true
 }
 ```

@@ -18,7 +18,7 @@
 
 ## Installation
 
-Each editor has a page with the installation steps, the recommended settings, and the font settings:
+Each editor has its own page with installation steps, recommended settings, and font setup:
 
 <p>
   <a href="./editors/vscode/README.md"><img src="https://custom-icon-badges.demolab.com/badge/VS%20Code-0078d7.svg?logo=vsc&logoColor=white&style=flat-square" alt="VS Code" /></a>
@@ -27,25 +27,25 @@ Each editor has a page with the installation steps, the recommended settings, an
   <a href="./editors/helix/README.md"><img src="https://img.shields.io/badge/Helix-706bc8?logo=helix&logoColor=fff&style=flat-square" alt="Helix" /></a>
 </p>
 
-You can also get all the themes from [Actions](https://github.com/josiasbeem/monochromator/actions).
+You can also download all themes from [Releases](https://github.com/josiasbeem/monochromator/releases).
 
 ## Font
 
-[Monochromator Mono](https://github.com/josiasbeem/monochromator-mono) is the matching code font, and the screenshots use it. You do not need it, because the theme works with every font. But a monochrome theme shows the structure of the code with font styles, not with colors. For this reason, this font makes the difference between the font styles much larger than in most code fonts:
+[Monochromator Mono](https://github.com/josiasbeem/monochromator-mono) is the matching code font, and the screenshots use it. It's optional, since the theme works with any font. But a monochrome theme shows code structure through font styles instead of colors, so this font makes those styles stand out much more than most code fonts do:
 
-- Its bold cuts are much heavier than the bold cuts of most code fonts.
-- Its italic cuts look much more different from the upright text than in most code fonts.
+- Its bold is much heavier.
+- Its italics differ much more from the upright style.
 
-[The page of your editor](#installation) shows how to set the font.
+See [your editor's page](#installation) for how to set it up.
 
-## How to contribute
+## Contributing
 
-If the syntax highlighting is not correct, [open an issue](https://github.com/josiasbeem/monochromator/issues). Include the editor, the language, a screenshot, and a description of the correct appearance.
+If something looks off in the syntax highlighting, please [open an issue](https://github.com/josiasbeem/monochromator/issues) with the editor and language you're using, a screenshot, and how you think it should look instead.
 
-My main focus is the Visual Studio Code variant. The quality in other editors can vary.
+Keep in mind that my main focus is Visual Studio Code, so the quality in other editors may vary.
 
 ## License
 
 Copyright © 2025 Josias Beem
 
-This project uses the **MIT License**
+This project is licensed under the **MIT License**

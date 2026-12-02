@@ -746,7 +746,7 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"textCodeBlock.border":                                p.Border,
 		"textLink.activeForeground":                           p.Blue,
 		"textLink.foreground":                                 p.Blue,
-		"textPreformat.background":                            p.BGSelection,
+		"textPreformat.background":                            p.BGSelection + "80",
 		"textPreformat.foreground":                            p.FG,
 		"textSeparator.foreground":                            p.BGSelection,
 		"titleBar.activeBackground":                           p.BGSecondary,

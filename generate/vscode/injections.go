@@ -9,8 +9,8 @@ import (
 	"strings"
 )
 
-// The injection grammars add one of these meta scopes around a token. A
-// foreign theme has no rule for them and shows the code unchanged; the scope*
+// The injection grammars wrap a token in one of these meta scopes. Other
+// themes have no rules for them and show the code unchanged; the scope*
 // lists in generate.go give them the style of their rule in the spec.
 const (
 	metaType         = "meta.type.monochromator"         // rule 3: types
@@ -23,18 +23,18 @@ const (
 	metaName         = "meta.name.monochromator"         // rule 1: names
 	metaFlag         = "meta.flag.monochromator"         // rule 1: shell flags
 	metaDocTag       = "meta.doctag.monochromator"       // rule 9: doc tags
-	metaRawString    = "meta.rawstring.monochromator"    // marker without a style
-	metaTypeOperator = "meta.typeoperator.monochromator" // marker without a style
-	metaEnumBody     = "meta.enumbody.monochromator"     // marker without a style
-	metaGenerics     = "meta.generics.monochromator"     // marker without a style
-	metaFnArguments  = "meta.fnarguments.monochromator"  // marker without a style
+	metaRawString    = "meta.rawstring.monochromator"    // unstyled marker
+	metaTypeOperator = "meta.typeoperator.monochromator" // unstyled marker
+	metaEnumBody     = "meta.enumbody.monochromator"     // unstyled marker
+	metaGenerics     = "meta.generics.monochromator"     // unstyled marker
+	metaFnArguments  = "meta.fnarguments.monochromator"  // unstyled marker
 )
 
-// An injection adds patterns to the grammar that VS Code uses for a language;
-// it does not replace that grammar. A selector with "L:" wins against the
-// grammar at the same position: then each pattern copies the match and the
-// inner scopes of the grammar rule it replaces. Without "L:" a pattern only
-// takes text that no rule of the grammar matches.
+// An injection adds patterns to the grammar VS Code uses for a language
+// instead of replacing that grammar. A selector with "L:" beats the grammar
+// at the same position, so each pattern copies the match and the inner
+// scopes of the grammar rule it replaces. Without "L:", a pattern only
+// gets text that no grammar rule matches.
 type injection struct {
 	file     string // file name in editors/vscode/syntaxes
 	injectTo []string
@@ -44,7 +44,7 @@ type injection struct {
 	repository map[string]rule
 }
 
-// A rule is one TextMate pattern with the keys that the injections use.
+// A rule is a single TextMate pattern, limited to the keys the injections use.
 type rule struct {
 	Match               string          `json:"match,omitempty"`
 	Begin               string          `json:"begin,omitempty"`
@@ -59,27 +59,27 @@ type rule struct {
 	Patterns            []rule          `json:"patterns,omitempty"`
 }
 
-// The this injections of TypeScript and JavaScript share these. this before a
-// dot (also ?. and !.) stays dim, as the object of a member. this and super
-// before a parenthesis are the names of calls (new this(), super()) and get the
-// style of a function. In all other positions, this looks like a variable. The
-// rules are copies of this-literal and super-literal with a lookahead. Types
-// stay out: there this is the type of the object and keeps its dim style
-// (typescript.json). The expressions of a template string are code, its text is
-// not. Text in JSX is not code.
+// The TypeScript and JavaScript this injections share these. this before a
+// dot (also ?. and !.) stays dim, as the object of a member access. this and
+// super before a parenthesis are call names (new this(), super()) and get the
+// function style. Everywhere else, this looks like a variable. The rules are
+// copies of this-literal and super-literal with an added lookahead. Types are
+// excluded: there this is the type of the object and keeps its dim style
+// (typescript.json). Template string expressions are code, but their text
+// isn't, and neither is text in JSX.
 //
-// An L: injection wins against an empty match of the grammar at the same
-// position. The grammar starts and ends some regions with an empty match, and
-// the injection must not move these borders. For this reason the first
-// injection does not touch these places:
+// An L: injection beats an empty grammar match at the same position. The
+// grammar starts and ends some regions with an empty match, and the injection
+// must not shift those boundaries, so the first injection leaves these places
+// alone:
 //   - this before a parenthesis: meta.function-call starts at the name. The
 //     second injection marks the name only inside meta.function-call.
-//   - this before a colon: the grammar marks an object key there. A this in a
-//     ternary (c ? this : x) also stays dim.
+//   - this before a colon: the grammar marks an object key there. A this in
+//     a ternary (c ? this : x) also stays dim.
 //   - this directly after the => of an arrow function without a block: the
 //     body starts where meta.arrow ends.
-//   - parameters: there the grammar also gives this variable.parameter. The
-//     theme shows this with variable.parameter as text.
+//   - parameters: there the grammar also gives this variable.parameter, and
+//     the theme shows this with variable.parameter as text.
 const (
 	scriptThisExclude = " - (comment | (string - meta.template.expression) | meta.type.annotation | meta.return.type | meta.type.parameters | meta.type.declaration | meta.type.function.return | meta.type.paren.cover | meta.type.tuple | meta.parameters | (meta.arrow - (meta.arrow meta.block)) | (meta.jsx.children - meta.embedded.expression) | (meta.embedded.expression meta.jsx.children))"
 	scriptThisAlone   = `(?<!=>)(?<!=>\s)(?<![_$[:alnum:]])(?:(?<=\.\.\.)|(?<!\.))this\b(?!\$)(?!\s*(?:[?!]?\.|\(|:))`
@@ -87,14 +87,15 @@ const (
 	scriptSuperCall   = `(?<![_$[:alnum:]])(?:(?<=\.\.\.)|(?<!\.))super\b(?!\$)(?=\s*\()`
 )
 
-// The package name of a qualified type (testing.T, *http.Request) is one match
-// of the \w+ rule in a type capture of the Go grammar, and it gets the scope of
-// the type. vscode-textmate searches a capture with patterns only up to the
-// end of the capture, so \z finds a name that ends the capture. On the line
-// itself \z never matches, because the line ends with an added newline: there
-// the package name has another scope already. The type captures have no names,
-// so the lookbehinds name the places where a type starts. One regex, because
-// each pattern of an injection costs one more search at each position.
+// The package name of a qualified type (testing.T, *http.Request) is a single
+// match of the \w+ rule in a type capture of the Go grammar, so it gets the
+// type's scope. vscode-textmate only searches a capture's patterns up to the
+// end of the capture, so \z finds a name at the end of the capture. On the
+// line itself, \z never matches because the line ends with an added newline,
+// and there the package name already has a different scope. The type captures
+// are unnamed, so the lookbehinds spell out where a type starts. It's a
+// single regex because every pattern in an injection adds a search at every
+// position.
 const (
 	goName = `[A-Za-z_]\w*+`
 	// More names in the same capture: a, b *pkg.T or x, y pkg.T.
@@ -112,35 +113,36 @@ const (
 		`|(?:[\w)\]]\s|:)=\s` + // = pkg.T, := pkg.T
 		`|[\w"\']:\s+` + // Key: pkg.T{
 		`)`
-	// A case of a select (case v := <-c.x) has the same text as a type.
+	// A select case (case v := <-c.x) looks the same as a type.
 	goPackageAtCaptureEnd = `(?=\.` + goName + goMoreNames + `(?:[ \t]*=|[,)])?[ \t]*\z)(?<=` + goTypeStart + `\w+)(?<!\bcase\s+\**\w+)`
 	// map[pkg.K]V: the capture of the key type also holds the rest of the line.
 	goPackageInMapKey = `(?=\.` + goName + `\][^\n]*\z)(?<=\bmap\[\**\w+)`
 	goPackageInNew    = `(?=\.` + goName + `\))(?<=\bnew\(\w+)`
-	// var x pkg.T and type X pkg.T at the line end: there the capture is the
-	// whole line, and such a line always reaches the same rule of the grammar.
+	// var x pkg.T and type X pkg.T at the end of a line: there the capture
+	// is the whole line, and such a line always reaches the same grammar
+	// rule.
 	goPackageAtLineEnd = `(?=\.` + goName + `[ \t]*\n(?![\s\S]))(?<=^[ \t]*(?:var[ \t]+\w+(?:[ \t]*,[ \t]*\w+)*|type[ \t]+\w+(?:[ \t]+=)?)[ \t]+[*\[\]0-9]*\w+)`
 	// The grammar also reads the words after if, for, range and switch as
-	// types. Predeclared names and keywords are no package names.
+	// types. Predeclared names and keywords are never package names.
 	goNotPackage = `(?<!\b(?:if|for|range)\s+[*&!]*\w+)(?<!\bswitch\b.*)` +
 		`(?<!\b(?:bool|byte|error|complex64|complex128|float32|float64|int|int8|int16|int32|int64|uint|uint8|uint16|uint32|uint64|uintptr|rune|string|any|comparable|true|false|nil|iota|break|case|chan|const|continue|default|defer|else|fallthrough|for|func|go|goto|if|import|interface|map|package|range|return|select|struct|switch|type|var))`
 	goPackageQualifier = `\b` + goName + `(?=\.[A-Za-z_])(?:` + goPackageAtCaptureEnd + `|` + goPackageInMapKey + `|` + goPackageInNew + `|` + goPackageAtLineEnd + `)` + goNotPackage
 )
 
-// The numeric types of the Rust grammar, as it lists them for a type and for
-// the suffix of a number. rustNumberTail is what its decimal rule can take
-// after "0.": more digits, an exponent and a suffix. With one of these the
-// rule reads a float (0.e1, 0._1, 0.f32), also where the dot is an access.
+// The numeric types of the Rust grammar, as it lists them for types and for
+// number suffixes. rustNumberTail is what its decimal rule accepts after
+// "0.": more digits, an exponent and a suffix. With any of these, the rule
+// reads a float (0.e1, 0._1, 0.f32), even where the dot is a field access.
 const (
 	rustNumberTypes = `(?:f32|f64|i128|i16|i32|i64|i8|isize|u128|u16|u32|u64|u8|usize)`
 	rustNumberTail  = `(?:[\d_]+(?:[Ee][+-]?[\d_]+)?` + rustNumberTypes + `?|[Ee][+-]?[\d_]+` + rustNumberTypes + `?|` + rustNumberTypes + `)\b`
 )
 
-// The name of an own enum variant has a lowercase letter: a name in capitals
-// after :: is a constant (u8::MAX). Some, None, Ok and Err have rules of
-// their own in the grammar. rustVariantUse finds the name after X:: or Self::
-// in a value or a pattern. One regex, because each pattern of an injection
-// costs one more search at each position.
+// The name of a user-defined enum variant contains a lowercase letter: an
+// all-caps name after :: is a constant (u8::MAX). Some, None, Ok and Err have
+// their own rules in the grammar. rustVariantUse finds the name after X:: or
+// Self:: in a value or a pattern. It's a single regex because every pattern
+// in an injection adds a search at every position.
 const (
 	rustVariantName = `(?!(?:Some|None|Ok|Err)\b)[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\b`
 	rustVariantUse  = `(?<=(?:^|[^A-Za-z0-9_])(?:[A-Z][A-Za-z0-9_]+|Self)::)` + // after X:: or Self::
@@ -149,25 +151,26 @@ const (
 		// Not in a type position: after ->, <, as, impl, for, dyn and type X =,
 		// and a reference after a colon (x: &X::A).
 		`(?<!(?:->\s*|<|\b(?:as|impl|for|dyn)\s+|:\s*&\s*|\btype\s+\w+\s*=\s*)(?:&\s*|mut\s+)*(?:[A-Za-z_]\w*::)+)` +
-		// Before a single = the name is a variant only in a let pattern (if let
-		// X::A = v, also after |); elsewhere it is the type of a declaration
-		// (let v: X::A =).
+		// Before a single =, the name is only a variant in a let pattern (if
+		// let X::A = v, also after |); elsewhere it's the type of a
+		// declaration (let v: X::A =).
 		`(?:(?<=(?:\blet\s+|\|\s*)(?:[A-Za-z_]\w*::)+)|(?![A-Za-z0-9_]+\s*=(?![=>])))` +
 		rustVariantName
 )
 
 var injections = []injection{
-	// Self and self share variable.language.self.rust, the anonymous lifetime
-	// '_ shares the scope of 'a. Copies of lvariables and lifetimes. Raw strings
-	// share the scope of normal strings but have no interpolation: the marker
-	// keeps rust-string.json out of them. Inside generics the Rust grammar has
-	// no strings, so the copy does not start one after a name (Encode<"x">).
+	// Self and self share variable.language.self.rust, and the anonymous
+	// lifetime '_ shares the scope of 'a. These are copies of lvariables and
+	// lifetimes. Raw strings share the scope of normal strings but don't
+	// interpolate, so the marker keeps rust-string.json out of them. The Rust
+	// grammar has no strings inside generics, so the copy doesn't start one
+	// after a name (Encode<"x">).
 	//
 	// The region of a generic type (Vec<T>) has no scope, and inside it the
-	// grammar has no calls and no numbers. Copy of that region with a marker
-	// around its content: rust-self.json and rust-path.json stay out of it.
-	// Self, Some, None, Ok, Err and names in capitals do not start the copy,
-	// because other rules of the grammar take them first.
+	// grammar has no calls and no numbers. This is a copy of that region with
+	// a marker around its content, which keeps rust-self.json and
+	// rust-path.json out. Self, Some, None, Ok, Err and all-caps names don't
+	// start the copy because other grammar rules claim them first.
 	{
 		file:     "rust.json",
 		injectTo: []string{"source.rust"},
@@ -197,13 +200,13 @@ var injections = []injection{
 			}},
 		},
 	},
-	// The format spec in {c:?} is in one token with the name. Copy of
-	// interpolations, without {{ and without spaces in the spec.
+	// The format spec in {c:?} shares a token with the name. This is a copy
+	// of interpolations, without {{ and without spaces in the spec.
 	//
-	// The escape rule of the grammar matches \x only up to \x7f and \u{...} only
-	// with four to six digits. For all other forms it takes \x or \u alone:
-	// the digits stay text of the string, and {e9} becomes an interpolation.
-	// Copies of these matches with a marker around the rest of the escape.
+	// The grammar's escape rule only matches \x up to \x7f and \u{...} with
+	// four to six digits. For any other form it matches just \x or \u, so the
+	// digits remain string text and {e9} turns into an interpolation. These
+	// are copies of those matches with a marker around the rest of the escape.
 	{
 		file:     "rust-string.json",
 		injectTo: []string{"source.rust"},
@@ -228,8 +231,8 @@ var injections = []injection{
 			}},
 		},
 	},
-	// The same two escapes in a char ('\u{e9}', b'\xff'). A char has no
-	// interpolation: there the rest of the escape is text of the char.
+	// The same two escapes in a char ('\u{e9}', b'\xff'). Chars don't
+	// interpolate, so there the rest of the escape is part of the char.
 	{
 		file:     "rust-char.json",
 		injectTo: []string{"source.rust"},
@@ -247,12 +250,12 @@ var injections = []injection{
 			}},
 		},
 	},
-	// Own enum variants look like constructors; the Rust grammar gives them
-	// the scope of a type. A use: see rustVariantUse. A declaration: a name at
-	// the start of an entry in the body of enum Name. The copy of that { is a
-	// region with a marker, and #braces keeps the inner { } of a struct
-	// variant inside it. Generics and the arguments of Fn(...) hold only
-	// types: the markers keep this grammar out of them.
+	// User-defined enum variants are styled like constructors, but the Rust
+	// grammar gives them a type scope. For uses, see rustVariantUse. A
+	// declaration is a name at the start of an entry in the body of enum Name.
+	// The copy of that { is a region with a marker, and #braces keeps the
+	// inner { } of a struct variant inside it. Generics and the arguments of
+	// Fn(...) only hold types, so the markers keep this grammar out of them.
 	{
 		file:     "rust-variants.json",
 		injectTo: []string{"source.rust"},
@@ -282,22 +285,24 @@ var injections = []injection{
 			}},
 		},
 	},
-	// self is dim only before a dot, as the object of a field; alone and as
-	// parameter it looks like a variable. As path (use a::{self}, self::m) it
-	// stays dim like super. Copy of lvariables with a lookahead. Attributes
-	// (#[instrument(skip(self))]) and extern crate self stay out: there the
-	// grammar gives self no scope of its own.
+	// self is only dim before a dot, as the object of a field access; on its
+	// own and as a parameter it looks like a variable. In a path
+	// (use a::{self}, self::m) it stays dim like super. This is a copy of
+	// lvariables with an added lookahead. Attributes
+	// (#[instrument(skip(self))]) and extern crate self are excluded because
+	// the grammar doesn't give self a scope of its own there.
 	//
-	// Two more copies are in this grammar: they need the same selector, and each
-	// injection grammar costs one more search at each token. Fn(A) -> B is a
-	// trait, but the call rule takes every name before a parenthesis. Copy of
-	// the first meta.function.call rule for the six Fn traits, the only traits
-	// with this syntax; after :: the name is an enum variant (ItemKind::Fn).
-	// Its arguments are types: the marker keeps rust-variants.json out of them.
-	// In x.0.len() the decimal rule takes "0." as a float. Copy of that match
-	// for a number before a name: there the dot is always an access. Generics
-	// have neither rule in the grammar, so the marker of rust.json keeps the
-	// copies out of them.
+	// This grammar holds two more copies: they need the same selector, and
+	// every injection grammar adds a search at every token. Fn(A) -> B is a
+	// trait, but the call rule claims every name before a parenthesis. So one
+	// copy is the first meta.function.call rule, limited to the six Fn traits
+	// (the only traits with this syntax); after ::, the name is an enum
+	// variant (ItemKind::Fn). The arguments are types, so the marker keeps
+	// rust-variants.json out of them. In x.0.len(), the decimal rule reads
+	// "0." as a float. The other copy is that match for a number before a
+	// name, where the dot is always a field access. Generics have neither rule
+	// in the grammar, so the marker from rust.json keeps both copies out of
+	// them.
 	{
 		file:     "rust-self.json",
 		injectTo: []string{"source.rust"},
@@ -320,16 +325,16 @@ var injections = []injection{
 			}},
 		},
 	},
-	// A type before :: (Vec::new, Ordering::Less, u8::MAX) has the scope of a
-	// type only on the top level. In the arguments of a call, in a signature
-	// and in use the namespace rule of the grammar comes first, and the type
-	// looks like a module. Copy of namespaces for names with a capital and for
-	// the primitive types, only in these three regions. The lookaheads leave
-	// the names that other rules of the grammar take first there: Self, Some,
-	// constants in capitals, a call with a turbofish. A primitive type after
-	// :: is a module (std::str::from_utf8). Generics and the body of an enum
-	// use other rule lists, where the type rule comes first; the markers keep
-	// the copy out of them.
+	// A type before :: (Vec::new, Ordering::Less, u8::MAX) only gets a type
+	// scope at the top level. In call arguments, in signatures and in use
+	// declarations, the grammar's namespace rule comes first, so the type
+	// looks like a module. This is a copy of namespaces for capitalized names
+	// and the primitive types, limited to those three regions. The lookaheads
+	// skip the names that other grammar rules claim first there: Self, Some,
+	// all-caps constants, and calls with a turbofish. A primitive type after
+	// :: is a module (std::str::from_utf8). Generics and enum bodies use other
+	// rule lists where the type rule comes first; the markers keep the copy
+	// out of them.
 	{
 		file:     "rust-path.json",
 		injectTo: []string{"source.rust"},
@@ -341,8 +346,8 @@ var injections = []injection{
 			}},
 		},
 	},
-	// The C grammar gives the name after struct, union and enum, the library
-	// types without _t and the dot of a designator no scope.
+	// The C grammar gives no scope to the name after struct, union and enum,
+	// to library types without _t, or to the dot of a designator.
 	{
 		file:     "c.json",
 		injectTo: []string{"source.c"},
@@ -353,9 +358,10 @@ var injections = []injection{
 			{Match: `\.(?=[A-Za-z_])`, Name: metaPunctuation},
 		},
 	},
-	// A class as qualifier (Objects.requireNonNull) has the scope of a variable.
-	// Copy of #objects for capitalized names with a lowercase letter; a
-	// mixed-case member (Map.Entry) is a nested type that other rules own.
+	// A class used as a qualifier (Objects.requireNonNull) gets a variable
+	// scope. This is a copy of #objects for capitalized names with a lowercase
+	// letter; a mixed-case member (Map.Entry) is a nested type that other
+	// rules handle.
 	{
 		file:     "java.json",
 		injectTo: []string{"source.java"},
@@ -373,7 +379,7 @@ var injections = []injection{
 			{Match: `\b[A-Z][A-Z0-9_$]*[a-z][\w$]*\b`, Name: metaType},
 		},
 	},
-	// The escape rule \. covers only \u of \u2014.
+	// The escape rule \. only covers the \u of —.
 	{
 		file:     "java-string.json",
 		injectTo: []string{"source.java"},
@@ -385,13 +391,14 @@ var injections = []injection{
 			}},
 		},
 	},
-	// this is dim only before a dot or :: (this.x, this::m), as the object of
-	// a member; alone it looks like a variable. this(...) and super(...) call
-	// a constructor and get the style of a function. Copies of
-	// constants-and-special-vars with a lookahead. A qualified this or super
-	// (Outer.this.x, I.super.m()) is a property for the grammar: a copy of its
-	// property rule makes it dim there too. Method headers stay out, because the
-	// grammar gives the receiver parameter (Outer this) variable.parameter.
+	// this is only dim before a dot or :: (this.x, this::m), as the object of
+	// a member access; on its own it looks like a variable. this(...) and
+	// super(...) call a constructor and get the function style. These are
+	// copies of constants-and-special-vars with an added lookahead. The
+	// grammar treats a qualified this or super (Outer.this.x, I.super.m()) as
+	// a property, so a copy of its property rule makes it dim there too.
+	// Method headers are excluded because the grammar gives the receiver
+	// parameter (Outer this) variable.parameter.
 	{
 		file:     "java-this.json",
 		injectTo: []string{"source.java"},
@@ -406,16 +413,16 @@ var injections = []injection{
 			}},
 		},
 	},
-	// this is dim only before a dot (also ?. and !.), as the object of a
-	// member; alone it looks like a variable. this(...) and base(...) in a
-	// constructor initializer call a constructor and get the style of a
-	// function. The grammar starts its constructor-initializer region at the
-	// name. For this reason the injection copies that region and marks the
-	// name: a plain match would win against the region and leave the
-	// arguments to the rule for parameter lists. A this before a name is the
-	// modifier of an extension method (this string s) and stays out; is, as,
-	// switch and with after this are operators. base before an index
-	// (base[0]) is not the object of a member and looks like a variable.
+	// this is only dim before a dot (also ?. and !.), as the object of a
+	// member access; on its own it looks like a variable. this(...) and
+	// base(...) in a constructor initializer call a constructor and get the
+	// function style. The grammar starts its constructor-initializer region
+	// at the name, so the injection copies that region and marks the name: a
+	// plain match would beat the region and leave the arguments to the
+	// parameter-list rule. A this before a name is the modifier of an
+	// extension method (this string s) and is excluded; is, as, switch and
+	// with after this are operators. base before an index (base[0]) isn't the
+	// object of a member access and looks like a variable.
 	{
 		file:     "csharp-this.json",
 		injectTo: []string{"source.cs"},
@@ -450,7 +457,7 @@ var injections = []injection{
 			{Match: `(?<=\s)[=<>](?=\s)`, Name: metaPunctuation},
 		},
 	},
-	// The braces of an initializer have no scope.
+	// Initializer braces have no scope.
 	{
 		file:     "cpp.json",
 		injectTo: []string{"source.cpp"},
@@ -459,13 +466,13 @@ var injections = []injection{
 			{Match: `[{}]`, Name: metaPunctuation},
 		},
 	},
-	// this is dim only before ->, as the object of a member; alone (return
-	// *this, run(this), [this]) it looks like a variable. Copy of
-	// the_this_keyword with a lookahead. The grammar starts that match at the
-	// white space before this, and the copy does the same: only a match at the
-	// same position wins. Parameter lists stay out: there the grammar starts
-	// each parameter at its first word, and it reads this Self&& self as a
-	// type.
+	// this is only dim before ->, as the object of a member access; on its
+	// own (return *this, run(this), [this]) it looks like a variable. This is
+	// a copy of the_this_keyword with an added lookahead. The grammar starts
+	// that match at the whitespace before this, and so does the copy, since
+	// only a match at the same position wins. Parameter lists are excluded:
+	// there the grammar starts each parameter at its first word and reads
+	// this Self&& self as a type.
 	{
 		file:     "cpp-this.json",
 		injectTo: []string{"source.cpp"},
@@ -476,11 +483,11 @@ var injections = []injection{
 			}},
 		},
 	},
-	// $this is dim only before -> or :: ($this->x, $this::C), as the object of
-	// a member; alone it looks like a variable. Copy of var_language with a
-	// lookahead. Strings stay out: in "$this->x" the grammar reads this as a
-	// plain variable. VS Code gives PHP files the root text.html.php, which
-	// embeds source.php.
+	// $this is only dim before -> or :: ($this->x, $this::C), as the object
+	// of a member access; on its own it looks like a variable. This is a copy
+	// of var_language with an added lookahead. Strings are excluded: in
+	// "$this->x" the grammar reads this as a plain variable. VS Code gives PHP
+	// files the root scope text.html.php, which embeds source.php.
 	{
 		file:     "php-this.json",
 		injectTo: []string{"text.html.php"},
@@ -491,10 +498,11 @@ var injections = []injection{
 			}},
 		},
 	},
-	// self is dim only before a dot (also &. and ::), as the receiver of a
-	// method; alone it looks like a variable. Copy of the self rule with a
-	// lookahead. self: is the key of a hash and stays out. Method heads stay
-	// out too: the grammar reads def +@ = self as a parameter list.
+	// self is only dim before a dot (also &. and ::), as the receiver of a
+	// method call; on its own it looks like a variable. This is a copy of the
+	// self rule with an added lookahead. self: is a hash key and is excluded,
+	// and so are method headers, where the grammar reads def +@ = self as a
+	// parameter list.
 	{
 		file:     "ruby-self.json",
 		injectTo: []string{"source.ruby"},
@@ -503,11 +511,11 @@ var injections = []injection{
 			{Match: `\bself\b(?![?!])(?!\s*(?:&?\.|::))(?!:)`, Name: metaName + " variable.language.self.ruby"},
 		},
 	},
-	// self is dim only before a dot or a colon (self.x, self:m()), as the
-	// object of a member; alone it looks like a variable. .. joins strings and
-	// does not count as a dot. Copy of the self rule with a lookahead.
-	// Parameter lists stay out, because there the grammar gives self
-	// variable.parameter.
+	// self is only dim before a dot or a colon (self.x, self:m()), as the
+	// object of a member access; on its own it looks like a variable. The ..
+	// operator concatenates strings and doesn't count as a dot. This is a
+	// copy of the self rule with an added lookahead. Parameter lists are
+	// excluded because the grammar gives self variable.parameter there.
 	{
 		file:     "lua-self.json",
 		injectTo: []string{"source.lua"},
@@ -517,8 +525,8 @@ var injections = []injection{
 		},
 	},
 	// The Lua grammar gives brackets, commas, dots and colons no scope, so they
-	// keep the text color. Without L: the injection only fills these gaps:
-	// where the grammar matches at the same place (a parameter list, a long
+	// keep the text color. Without L:, the injection only fills these gaps;
+	// where the grammar matches at the same position (a parameter list, a long
 	// string [[, a label ::x::, a number .5), the grammar wins.
 	{
 		file:     "lua-punctuation.json",
@@ -528,8 +536,8 @@ var injections = []injection{
 			{Match: `[()\[\]{},;]|(?<!:):(?!:)|(?<!\.)\.(?![.\d])`, Name: metaPunctuation},
 		},
 	},
-	// Test flags share keyword.operator.logical.shell with && == !. Copy of the
-	// flag rule.
+	// Test flags share keyword.operator.logical.shell with && == !. This is a
+	// copy of the flag rule.
 	{
 		file:     "shell.json",
 		injectTo: []string{"source.shell"},
@@ -538,8 +546,8 @@ var injections = []injection{
 			{Match: `(?<!\S)-(nt|ot|ef|eq|ne|l[te]|g[te]|[a-hknoprstuwxzOGLSN])\b`, Name: metaFlag + " keyword.operator.logical.shell"},
 		},
 	},
-	// error shares keyword.type.zig with type, void and bool. Copy of the error
-	// rule; a quoted name @"error" has no keywords.
+	// error shares keyword.type.zig with type, void and bool. This is a copy
+	// of the error rule; a quoted name like @"error" contains no keywords.
 	{
 		file:     "zig.json",
 		injectTo: []string{"source.zig"},
@@ -553,14 +561,14 @@ var injections = []injection{
 		},
 	},
 	// null, undefined, true, false and this share support.type.builtin.ts
-	// with object, which stays a type through support.type. Copy of
-	// type-builtin-literals, only in the type regions that use it. After | and
-	// & the grammar opens a region without scope that ends before the next
-	// type; an L: rule at that position would win against the end and leave
-	// the region open. The first pattern copies that region with a marker,
-	// and inside the marker this injection is off. One selector with
-	// alternatives: each comma part is an injection of its own with a search
-	// of its own.
+	// with object, which stays a type through support.type. This is a copy of
+	// type-builtin-literals, limited to the type regions that use it. After |
+	// and &, the grammar opens an unscoped region that ends before the next
+	// type; an L: rule at that position would beat the end and leave the
+	// region open. The first pattern copies that region with a marker, and
+	// this injection is turned off inside the marker. It's one selector with
+	// alternatives because each comma-separated part would be a separate
+	// injection with its own search.
 	{
 		file:     "typescript.json",
 		injectTo: []string{"source.ts"},
@@ -620,9 +628,9 @@ var injections = []injection{
 			{Match: scriptSuperCall, Name: metaConstructor + " variable.language.super.tsx"},
 		},
 	},
-	// VS Code also gives source.js.jsx the injections of source.js (scope
+	// VS Code also applies the source.js injections to source.js.jsx (scope
 	// prefix). The two JavaScript injections leave JSX to the javascriptreact
-	// injections, which keep the scope names of JSX.
+	// injections, which keep the JSX scope names.
 	{
 		file:     "javascript-this.json",
 		injectTo: []string{"source.js"},
@@ -654,7 +662,7 @@ var injections = []injection{
 		},
 	},
 	// The dot shares constant.other.character-class.regexp with \s \d \w.
-	// Copy of regex-character-class without the dot.
+	// This is a copy of regex-character-class without the dot.
 	{
 		file:     "regexp.json",
 		injectTo: []string{"source.ts", "source.tsx", "source.js", "source.js.jsx"},
@@ -663,7 +671,7 @@ var injections = []injection{
 			{Match: `\\[wWsSdDtrnvf]`, Name: metaPlaceholder + " constant.other.character-class.regexp"},
 		},
 	},
-	// The Swift grammar gives dot and comma no scope.
+	// The Swift grammar gives dots and commas no scope.
 	{
 		file:     "swift.json",
 		injectTo: []string{"source.swift"},
@@ -672,7 +680,8 @@ var injections = []injection{
 			{Match: `[.,]`, Name: metaPunctuation},
 		},
 	},
-	// The same inside \( ), where the content looks like outside the string.
+	// The same inside \( ), where the content looks the way it does outside
+	// the string.
 	{
 		file:     "swift-interpolation.json",
 		injectTo: []string{"source.swift"},
@@ -682,9 +691,9 @@ var injections = []injection{
 		},
 	},
 	// self, super and Self share variable.language.swift. self and super are
-	// dim only before a dot (also ?. and !.), as the object of a member; alone
-	// self looks like a variable. Self is a type, as in Rust. Copies of the
-	// rule in keywords with a lookahead.
+	// only dim before a dot (also ?. and !.), as the object of a member
+	// access; on its own, self looks like a variable. Self is a type, as in
+	// Rust. These are copies of the rule in keywords with an added lookahead.
 	{
 		file:     "swift-self.json",
 		injectTo: []string{"source.swift"},
@@ -694,10 +703,10 @@ var injections = []injection{
 			{Match: `(?<!\.)\bSelf\b`, Name: metaType + " variable.language.swift"},
 		},
 	},
-	// The $ of $name and $( ) has no scope of its own. Copies of the two
-	// interpolation rules; the first one copies the name pattern of the Julia
-	// grammar. Only the strings that interpolate: raw"", r"", '' and var""
-	// do not.
+	// The $ in $name and $( ) has no scope of its own. These are copies of the
+	// two interpolation rules; the first one copies the Julia grammar's name
+	// pattern. They only apply to strings that interpolate, which raw"", r"",
+	// '' and var"" don't.
 	{
 		file:     "julia.json",
 		injectTo: []string{"source.julia"},
@@ -717,11 +726,11 @@ var injections = []injection{
 		},
 	},
 	// The delimiters share meta.embedded.expression.dart with the content.
-	// Copies of the two string-interp rules; operators and brackets in ${ }
-	// have no scope there. The call rule takes the ( of a call into its match
-	// without a scope; a copy of it gives the ( the scope of punctuation. A
-	// string in ${ } is again a string with interpolation, so the selector
-	// excludes ${ } only outside such a string.
+	// These are copies of the two string-interp rules; operators and brackets
+	// in ${ } have no scope there. The call rule includes the ( of a call in
+	// its match without a scope, so a copy of it gives the ( a punctuation
+	// scope. A string inside ${ } is itself a string with interpolation, so
+	// the selector only excludes ${ } outside such a string.
 	{
 		file:     "dart.json",
 		injectTo: []string{"source.dart"},
@@ -746,10 +755,11 @@ var injections = []injection{
 			}},
 		},
 	},
-	// this and super are dim only before a dot (also ?. and the cascade ..),
-	// as the object of a member; alone this looks like a variable. this(...)
-	// and super(...) call a constructor and get the style of a function.
-	// Copies of the rule in constants-and-special-vars with a lookahead.
+	// this and super are only dim before a dot (also ?. and the cascade ..),
+	// as the object of a member access; on its own, this looks like a
+	// variable. this(...) and super(...) call a constructor and get the
+	// function style. These are copies of the rule in
+	// constants-and-special-vars with an added lookahead.
 	{
 		file:     "dart-this.json",
 		injectTo: []string{"source.dart"},
@@ -759,9 +769,9 @@ var injections = []injection{
 			{Match: `(?<!\$)\b(?:this|super)\b(?!\$)(?=\s*\()`, Name: metaConstructor + " variable.language.dart"},
 		},
 	},
-	// The rule for $name takes $ and the first letter. Copy of that rule. A dot
-	// is part of $name only before a name: in "$major.$minor" it is text of
-	// the string. Strings in """ """ have a scope of their own.
+	// The rule for $name matches the $ and the first letter. This is a copy of
+	// that rule. A dot is only part of $name before a name: in "$major.$minor"
+	// it's plain string text. Strings in """ """ have their own scope.
 	{
 		file:     "groovy.json",
 		injectTo: []string{"source.groovy"},
@@ -785,11 +795,11 @@ var injections = []injection{
 			{Match: `[-+*/%=!<>&|?:.,()\[\]]`, Name: metaPunctuation},
 		},
 	},
-	// this and super are dim only before a dot (also ?.), as the object of a
-	// member; alone this looks like a variable. this(...) and super(...) call
-	// a constructor and get the style of a function. Copies of
-	// language-variables with a lookahead. Strings stay out: the grammar gives
-	// the content of ${ } no scopes.
+	// this and super are only dim before a dot (also ?.), as the object of a
+	// member access; on its own, this looks like a variable. this(...) and
+	// super(...) call a constructor and get the function style. These are
+	// copies of language-variables with an added lookahead. Strings are
+	// excluded because the grammar gives the content of ${ } no scopes.
 	{
 		file:     "groovy-this.json",
 		injectTo: []string{"source.groovy"},
@@ -799,10 +809,11 @@ var injections = []injection{
 			{Match: `\b(?:this|super)\b(?=\s*\()`, Name: metaConstructor + " variable.language.groovy"},
 		},
 	},
-	// $this is dim only before a member ($this.x, $this.Foo()), as the object
-	// of the member; alone it looks like a variable. The grammar takes $this
-	// and its members in one match. Copy of that match for $this with at least
-	// one member. Strings stay out, except for $( ).
+	// $this is only dim before a member ($this.x, $this.Foo()), as the object
+	// of the member access; on its own it looks like a variable. The grammar
+	// matches $this together with its members, so this is a copy of that
+	// match for $this with at least one member. Strings are excluded, except
+	// for $( ).
 	{
 		file:     "powershell-this.json",
 		injectTo: []string{"source.powershell"},
@@ -815,16 +826,15 @@ var injections = []injection{
 			}},
 		},
 	},
-	// self is dim only before a dot, as the object of an attribute; alone it
-	// looks like a variable, and cls before a dot is dim too. Copies of
-	// special-variables with a lookahead. f-strings stay out, because their
-	// text and their fields share one scope, and so do parameter lists of
-	// functions and lambdas, where a theme rule gives self the color of a
-	// parameter. self before a parenthesis or a bracket also stays out:
-	// meta.function-call and meta.item-access start there with an empty match,
-	// and an L: injection would win against it. Theme rules give the name of
-	// the call the style of a function and the name of the item access the
-	// style of a variable.
+	// self is only dim before a dot, as the object of an attribute access; on
+	// its own it looks like a variable, and cls before a dot is dim too. These
+	// are copies of special-variables with an added lookahead. f-strings are
+	// excluded because their text and fields share one scope, and so are the
+	// parameter lists of functions and lambdas, where a theme rule gives self
+	// the parameter color. self before a parenthesis or a bracket is excluded
+	// too: meta.function-call and meta.item-access start there with an empty
+	// match, and an L: injection would beat it. Theme rules give the call name
+	// the function style and the item-access name the variable style.
 	{
 		file:     "python.json",
 		injectTo: []string{"source.python"},
@@ -838,8 +848,8 @@ var injections = []injection{
 			}},
 		},
 	},
-	// The package name of a qualified type looks like a name (rule 1), as std
-	// in std::vector. See goPackageQualifier.
+	// The package name of a qualified type is styled as a name (rule 1), like
+	// std in std::vector. See goPackageQualifier.
 	{
 		file:     "go-package.json",
 		injectTo: []string{"source.go"},
@@ -848,10 +858,10 @@ var injections = []injection{
 			{Match: goPackageQualifier, Name: metaName + " entity.name.type.go"},
 		},
 	},
-	// The grammar gives the whole content of a rune ('a', '\n') one scope; an
-	// escape has no scope of its own as in a string. Copy of the escape branch
-	// of runes. The marker is the innermost scope, so its own rule wins against
-	// the rule of the rune.
+	// The grammar gives the whole content of a rune ('a', '\n') one scope, so
+	// an escape doesn't get its own scope like it does in a string. This is a
+	// copy of the escape branch of runes. The marker is the innermost scope,
+	// so its own rule beats the rune's rule.
 	{
 		file:     "go-rune.json",
 		injectTo: []string{"source.go"},
@@ -860,13 +870,13 @@ var injections = []injection{
 			{Match: `\G\\(?:[0-7]{3}|[abfnrtv\\'"]|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})(?=')`, Name: "constant.other.rune.go " + metaPlaceholder},
 		},
 	},
-	// Code tags in comments (TODO, BUG(name)) have no scope in Go; Python shows
-	// them as doc tags. A selector like context.TODO is a name: the first
-	// pattern takes it without a scope.
+	// Code tags in comments (TODO, BUG(name)) have no scope in Go, while
+	// Python shows them as doc tags. A selector like context.TODO is a name,
+	// so the first pattern matches it without a scope.
 	{
 		file:     "go-codetag.json",
 		injectTo: []string{"source.go"},
-		// Without the parentheses vscode-textmate reads only the first part.
+		// Without the parentheses, vscode-textmate only reads the first part.
 		selector: "(comment.line.double-slash.go | comment.block.go)",
 		patterns: []rule{
 			{Match: `\.(?:TODO|FIXME|XXX|BUG|NOTE|HACK)\b`},
@@ -889,8 +899,8 @@ type grammarFile struct {
 func writeGrammar(filePath string, in injection) error {
 	var buf bytes.Buffer
 	encoder := json.NewEncoder(&buf)
-	// The patterns contain < > and &, which the default escaping would write
-	// as \u003c and so on.
+	// The patterns contain < > and &, which the default escaping would turn
+	// into < and so on.
 	encoder.SetEscapeHTML(false)
 	encoder.SetIndent("", "\t")
 	err := encoder.Encode(grammarFile{ScopeName: in.scopeName(), InjectionSelector: in.selector, Patterns: in.patterns, Repository: in.repository})

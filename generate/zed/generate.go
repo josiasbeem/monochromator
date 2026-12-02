@@ -20,8 +20,8 @@ func plainSyntax(p palette.Palette) map[string]any {
 
 func defaultSyntax(p palette.Palette, accent string) map[string]any {
 	syntax := plainSyntax(p)
-	// Zed themes have no underline style. Types get the contrast color
-	// without bold. Escapes get the plain accent color.
+	// Zed themes can't underline text, so types get the contrast color
+	// (without bold) and escapes get the plain accent color.
 	maps.Copy(syntax, map[string]any{
 		"attribute":             map[string]any{"color": p.FGMuted},
 		"boolean":               map[string]any{"color": accent},

@@ -61,14 +61,14 @@ type style struct {
 func plainSyntax() map[string]style {
 	return map[string]style{
 		"comment": {fg: fgMuted, modifiers: []modifier{italic}},
-		// Helix gives unused variables such as "_" this scope. Without
-		// this entry, they get the comment style.
+		// Helix gives unused variables like "_" this scope. Without this
+		// entry, they would look like comments.
 		"comment.unused": {fg: fg},
 	}
 }
 
-// "punctuation.special" stays undefined. TypeScript uses it for full class
-// fields, and Helix gives its modifiers to all tokens inside.
+// "punctuation.special" is left undefined: TypeScript uses it for entire
+// class fields, and Helix applies its modifiers to every token inside.
 func defaultSyntax() map[string]style {
 	syntax := plainSyntax()
 	maps.Copy(syntax, map[string]style{
@@ -82,8 +82,8 @@ func defaultSyntax() map[string]style {
 		"function":                  {fg: fgContrast, modifiers: []modifier{italic}},
 		"keyword":                   {fg: fgContrast, modifiers: []modifier{bold}},
 		"keyword.operator":          {fg: fgMuted},
-		// Rust gives the "&" in reference types this scope. It is an
-		// operator, so it is not bold.
+		// Rust gives the "&" in reference types this scope. It's an operator,
+		// so it isn't bold.
 		"keyword.storage.modifier.ref": {fg: fgMuted},
 		"label":                        {fg: fgContrast, modifiers: []modifier{bold}},
 		"markup.bold":                  {fg: fgContrast, modifiers: []modifier{bold}},
@@ -94,7 +94,7 @@ func defaultSyntax() map[string]style {
 		"markup.list":                  {fg: fgMuted},
 		"markup.quote":                 {fg: fgMuted, modifiers: []modifier{italic}},
 		"markup.raw":                   {fg: accent},
-		// Code blocks show other languages, so the base is the text color.
+		// Code blocks contain other languages, so their base is the text color.
 		"markup.raw.block":      {fg: fg},
 		"markup.strikethrough":  {modifiers: []modifier{crossedOut}},
 		"namespace":             {fg: fg},
@@ -110,7 +110,7 @@ func defaultSyntax() map[string]style {
 	return syntax
 }
 
-// "special" stays undefined, because the pickers also use it for the
+// "special" is left undefined because the pickers also use it for the
 // matched characters. The fg of "ui.background" and "ui.popup" sets the
 // color of the picker and popup borders.
 func buildUI(jumpLabel color) map[string]style {
@@ -159,8 +159,8 @@ func buildUI(jumpLabel color) map[string]style {
 	}
 }
 
-// Helix has no alpha channel. The generator mixes the transparent VS Code
-// colors with the background. 0x4d is about 30%.
+// Helix has no alpha channel, so the generator blends the transparent
+// VS Code colors with the background. 0x4d is about 30%.
 func buildPalette(p palette.Palette, accentHex string) (map[color]string, error) {
 	colors := map[color]string{
 		bg:          p.BG,
@@ -184,8 +184,8 @@ func buildPalette(p palette.Palette, accentHex string) (map[color]string, error)
 	}
 	colors[fgFaint] = faintHex
 
-	// The box of an inlay hint is 75% of the selection gray, as in VS Code.
-	// The text sits on the box, so the box is its background in the mix.
+	// An inlay hint's box is the selection gray at 75%, as in VS Code. The
+	// text sits on the box, so the box is the background it's blended with.
 	inlayHex, err := blend(p.BGSelection, p.BG, 0xbf)
 	if err != nil {
 		return nil, fmt.Errorf("mixing inlay hint color: %w", err)
@@ -262,8 +262,8 @@ func (s style) toml() string {
 	return "{ " + strings.Join(fields, ", ") + " }"
 }
 
-// The [palette] table must be the last table, because a TOML table
-// contains all keys after its header.
+// The [palette] table must come last, since a TOML table holds every key
+// that follows its header.
 func renderTheme(styles map[string]style, colors map[color]string) (string, error) {
 	for c, hex := range colors {
 		if _, err := parseHex(hex); err != nil {
@@ -298,8 +298,8 @@ func writeTheme(path string, styles map[string]style, colors map[color]string) e
 }
 
 // Generate writes the Helix theme files for both modes into outputDir:
-// one plain theme and one theme for each variant. Helix uses the file
-// name as the theme name, for example "monochromator-dark-amber".
+// one plain theme and one theme for each variant. The file name is the
+// theme name, such as "monochromator-dark-amber".
 func Generate(cfg *palette.Config, outputDir string) error {
 	if err := os.MkdirAll(outputDir, 0o755); err != nil {
 		return fmt.Errorf("creating directory %s: %w", outputDir, err)

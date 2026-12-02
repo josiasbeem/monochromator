@@ -10,9 +10,9 @@ import (
 )
 
 // Palette is the full color set for one mode (dark or light). BGLine is
-// the background of the line with the cursor. It has its own key because
-// BGSecondary also colors the side bar, and in the dark mode that step is
-// too strong for a line inside the code.
+// the background of the cursor line. It has its own key because
+// BGSecondary also colors the sidebar, and in dark mode that step is too
+// strong for a line inside the code.
 type Palette struct {
 	BG          string `json:"bg"`
 	BGSecondary string `json:"bg_secondary"`
@@ -37,7 +37,7 @@ type Variant struct {
 	// Name is the lowercase variant name. The name "default" is special:
 	// it produces the base theme without a name suffix.
 	Name string `json:"name"`
-	// Color is the name of a Palette accent color, for example "cyan".
+	// Color is the name of a Palette accent color, such as "cyan".
 	Color string `json:"color"`
 }
 
@@ -71,7 +71,7 @@ type Config struct {
 	Variants []Variant
 }
 
-// Validate makes sure that both mode palettes exist and have a line
+// Validate checks that both mode palettes exist and have a line
 // background, that a "default" variant exists, and that each variant has
 // a name and a known color.
 func (c *Config) Validate() error {
@@ -138,8 +138,7 @@ func Load(paletteDir string) (*Config, error) {
 	return cfg, nil
 }
 
-// Pick returns dark if mode is "dark". For all other modes, it
-// returns light.
+// Pick returns dark if mode is "dark" and light for any other mode.
 func Pick(mode, dark, light string) string {
 	if mode == "dark" {
 		return dark

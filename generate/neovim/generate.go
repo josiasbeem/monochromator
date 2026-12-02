@@ -67,18 +67,18 @@ type style struct {
 	attrs []attr
 }
 
-// Neovim adds the attributes of all highlights on a character: a function
-// name in a bold heading becomes bold and italic. VS Code uses only the
-// most specific scope. The "nocombine" attribute gives the VS Code
-// behavior.
+// Neovim combines the attributes of all highlights on a character, so a
+// function name in a bold heading ends up bold and italic. VS Code only
+// uses the most specific scope. The "nocombine" attribute gives the
+// VS Code behavior.
 func syntaxStyle(fg color, attrs ...attr) style {
 	return style{fg: fg, attrs: append(attrs, nocombine)}
 }
 
-// Neovim injects the comment languages into comments and highlights their
-// parts like code. VS Code shows these parts like the comment around them.
-// Only the tags, for example "@param", are bold, and the punctuation of
-// JSDoc is not italic.
+// Neovim injects the comment languages into comments and highlights
+// their parts like code, while VS Code styles them like the surrounding
+// comment. Only tags such as "@param" are bold, and JSDoc punctuation
+// isn't italic.
 func commentLanguageSyntax(tag, text, punctuation style) map[string]style {
 	syntax := map[string]style{}
 	for lang, captures := range map[string][]string{
@@ -130,9 +130,9 @@ func commentLanguageSyntax(tag, text, punctuation style) map[string]style {
 	return syntax
 }
 
-// The plain variant styles only the comments, like the VS Code plain
-// theme. It must set all other syntax groups to the text color, because
-// Neovim has default colors for them.
+// The plain variant only styles comments, like the VS Code plain theme.
+// It has to set all other syntax groups to the text color, since Neovim
+// has default colors for them.
 func plainSyntax() map[string]style {
 	syntax := map[string]style{}
 	for group := range defaultSyntax() {
@@ -142,8 +142,7 @@ func plainSyntax() map[string]style {
 	for _, group := range []string{
 		"@comment", "@comment.error", "@comment.note", "@comment.todo", "@comment.warning",
 		"Comment", "SpecialComment", "Todo",
-		// The shebang lines of shell scripts and Python scripts are comments
-		// in VS Code.
+		// VS Code treats shebang lines in shell and Python scripts as comments.
 		"@keyword.directive.bash", "@keyword.directive.python",
 	} {
 		syntax[group] = comment
@@ -152,10 +151,10 @@ func plainSyntax() map[string]style {
 	return syntax
 }
 
-// The names are the same as in the scope lists of the VS Code generator:
+// The names match the scope lists of the VS Code generator:
 // Gray = FGMuted, Text = FG or FGContrast, Literal = the accent color.
-// The groups without a dot, for example "Statement", are the Vim syntax
-// groups. Neovim uses them for languages without a tree-sitter parser.
+// Groups without a dot, like "Statement", are the Vim syntax groups,
+// which Neovim uses for languages without a tree-sitter parser.
 func defaultSyntax() map[string]style {
 	var (
 		gray             = syntaxStyle(fgMuted)
@@ -248,9 +247,9 @@ func defaultSyntax() map[string]style {
 		"Underlined":                  syntaxStyle("", underline),
 	}
 
-	// A group with a language name at the end changes only that language.
-	// These groups copy the VS Code style where a tree-sitter capture puts
-	// tokens together that the TextMate grammar keeps apart.
+	// A group ending in a language name only affects that language. These
+	// groups match the VS Code style where a tree-sitter capture lumps
+	// together tokens that the TextMate grammar keeps apart.
 	maps.Copy(syntax, map[string]style{
 		// Bash: commands and built-in commands are bold, the shebang line
 		// is gray, bold, and italic.
@@ -261,11 +260,11 @@ func defaultSyntax() map[string]style {
 		"@variable.builtin.bash":  text,
 		// The query uses "@none" to remove the string style from an
 		// expansion such as "${name:-default}". In other languages,
-		// "@none" stays undefined, because HTML uses it for the text in
-		// Javadoc comments.
+		// "@none" is left undefined because HTML uses it for the text
+		// in Javadoc comments.
 		"@none.bash": text,
 
-		// C and C++: macro names in "#define" have the text color, and
+		// C and C++: macro names in "#define" use the text color, and
 		// "sizeof" is italic like a function.
 		"@function.macro.c":   text,
 		"@function.macro.cpp": text,
@@ -283,14 +282,13 @@ func defaultSyntax() map[string]style {
 		"@type.css":       boldText,
 		"@type.scss":      boldText,
 
-		// The format placeholders, for example "%s", are underlined.
+		// Format placeholders such as "%s" are underlined.
 		"@character.printf": underlineLiteral,
 
-		// Haskell: data constructors have the text color.
+		// Haskell: data constructors use the text color.
 		"@constructor.haskell": text,
 
-		// The delimiters of string interpolation, for example "${" and "}",
-		// are underlined.
+		// String interpolation delimiters such as "${" and "}" are underlined.
 		"@punctuation.special.c_sharp":    underlineLiteral,
 		"@punctuation.special.dart":       underlineLiteral,
 		"@punctuation.special.javascript": underlineLiteral,
@@ -299,7 +297,7 @@ func defaultSyntax() map[string]style {
 		"@punctuation.special.typescript": underlineLiteral,
 
 		// LaTeX: commands are bold. Their arguments, titles, and formatted
-		// text have the text color.
+		// text use the text color.
 		"@function.latex":            boldText,
 		"@function.macro.latex":      boldText,
 		"@markup.heading.1.latex":    text,
@@ -314,22 +312,22 @@ func defaultSyntax() map[string]style {
 		"@punctuation.special.latex": boldText,
 		"@string.latex":              text,
 
-		// Lua: the braces of a table are punctuation.
+		// Lua: table braces are punctuation.
 		"@constructor.lua": gray,
 
-		// Make: variable names have the text color.
+		// Make: variable names use the text color.
 		"@string.make": text,
 
-		// Markdown: the headings use "@markup.heading.1" and the other
-		// levels. For this reason, "@markup.heading.markdown" changes only
-		// the header row of a table. The brackets of links are gray.
+		// Markdown: headings use "@markup.heading.1" and the other
+		// levels, so "@markup.heading.markdown" only affects the header
+		// row of a table. Link brackets are gray.
 		"@markup.heading.markdown":     text,
 		"@markup.link.markdown_inline": gray,
 
 		// Nix: paths are literals.
 		"@string.special.path.nix": literal,
 
-		// PHP: the class names after "new" are types.
+		// PHP: class names after "new" are types.
 		"@constructor.php": underlineText,
 
 		// Python: the shebang line is a comment.
@@ -345,7 +343,7 @@ func defaultSyntax() map[string]style {
 		"@constant.builtin.rust":  italicText,
 		"@keyword.exception.rust": italicText,
 
-		// SQL: table names have the text color.
+		// SQL: table names use the text color.
 		"@type.sql": text,
 
 		// Typst: the "#" before code is bold.
@@ -356,11 +354,12 @@ func defaultSyntax() map[string]style {
 	return syntax
 }
 
-// VS Code does not use semantic tokens with this theme, because the theme
-// does not turn them on. Neovim puts the semantic tokens of the language
-// server on top of the tree-sitter highlights. Empty groups keep the
-// tree-sitter highlights, like in VS Code. The deprecated modifier keeps
-// its strikethrough, because VS Code shows deprecated code the same way.
+// VS Code doesn't use semantic tokens with this theme because the theme
+// doesn't enable them. Neovim layers the language server's semantic
+// tokens on top of the tree-sitter highlights, and empty groups leave the
+// tree-sitter highlights in place, as in VS Code. The deprecated modifier
+// keeps its strikethrough, since VS Code shows deprecated code the same
+// way.
 func semanticTokenGroups() map[string]style {
 	groups := map[string]style{}
 	for _, tokenType := range []string{
@@ -399,8 +398,7 @@ func buildUI() map[string]style {
 		"DiagnosticUnderlineOk":    {sp: green, attrs: []attr{undercurl}},
 		"DiagnosticUnderlineWarn":  {sp: orange, attrs: []attr{undercurl}},
 		// Neovim links unused code to "Comment". The VS Code README turns
-		// off the same feature, because variables must not look similar to
-		// comments.
+		// off the same feature so that variables don't look like comments.
 		"DiagnosticUnnecessary": {},
 		"DiagnosticWarn":        {fg: orange},
 		"DiffAdd":               {bg: diffAdd},
@@ -465,8 +463,8 @@ var terminalColors = []color{
 	fgMuted, red, green, yellow, blue, magenta, cyan, terminalWhite,
 }
 
-// Neovim has no alpha channel. The generator mixes the transparent VS Code
-// colors with the background. 0x4d is about 30%.
+// Neovim has no alpha channel, so the generator blends the transparent
+// VS Code colors with the background. 0x4d is about 30%.
 func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]string, error) {
 	colors := map[color]string{
 		bg:            p.BG,
@@ -520,8 +518,8 @@ func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]s
 		colors[m.name] = hex
 	}
 
-	// The text of an inlay hint sits on its box, so the box is its
-	// background in the mix.
+	// An inlay hint's text sits on its box, so the box is the background
+	// it's blended with.
 	inlayTextHex, err := blend(p.FG, colors[inlayHint], 0xbf)
 	if err != nil {
 		return nil, fmt.Errorf("mixing %s: %w", inlayText, err)
@@ -631,9 +629,8 @@ func writeScheme(path, name, mode string, groups map[string]style, colors map[co
 }
 
 // Generate writes the Neovim color scheme files for both modes into
-// outputDir: one plain scheme and one scheme for each variant. Neovim
-// uses the file name as the scheme name, for example
-// "monochromator-dark-amber".
+// outputDir: one plain scheme and one scheme for each variant. The file
+// name is the scheme name, such as "monochromator-dark-amber".
 func Generate(cfg *palette.Config, outputDir string) error {
 	if err := os.MkdirAll(outputDir, 0o755); err != nil {
 		return fmt.Errorf("creating directory %s: %w", outputDir, err)

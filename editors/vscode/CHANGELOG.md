@@ -4,6 +4,18 @@ All notable changes to the Monochromator extension for VS Code are documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.38.0] - 2026-12-02
+
+### Changed
+
+- Quieter background for inline code
+- Light gray secondary buttons in the light themes, also on the extension page
+- UI text now has the text color of the theme
+
+### Fixed
+
+- In the light themes, buttons vanished on hover and the line you jump to was yellow
+
 ## [0.37.0] - 2026-12-01
 
 ### Changed
@@ -770,6 +782,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Monochromator Dark
 - Monochromator Light
 
+[0.38.0]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.37.0...vscode/v0.38.0
 [0.37.0]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.36.2...vscode/v0.37.0
 [0.36.2]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.36.1...vscode/v0.36.2
 [0.36.1]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.36.0...vscode/v0.36.1

@@ -6,6 +6,10 @@ on:
       - "helix/v*"
       - "neovim/v*"
 
+# Checkouts drop the token (persist-credentials: false) so build tools like npx cannot push with it.
+permissions:
+  contents: write
+
 jobs:
   vscode:
     if: startsWith(github.ref, 'refs/tags/vscode/')
@@ -14,6 +18,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -35,6 +41,13 @@ jobs:
       - name: Get VS Code version
         run: echo "VSCODE_VERSION=$(node -p "require('./editors/vscode/package.json').version")" >> $GITHUB_ENV
 
+      - name: Check tag against VS Code version
+        run: |
+          if [ "$GITHUB_REF_NAME" != "vscode/v$VSCODE_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $VSCODE_VERSION"
+            exit 1
+          fi
+
       - name: Resolve symlinks
         working-directory: editors/vscode
         run: |
@@ -54,6 +67,18 @@ jobs:
           name: "monochromator-vscode-${{ env.VSCODE_VERSION }}"
           path: "editors/vscode/*.vsix"
 
+      - name: Get release notes from CHANGELOG
+        run: awk -v version="$VSCODE_VERSION" '/^## \[/ { in_section = index($0, "## [" version "]") == 1; next } in_section' editors/vscode/CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" editors/vscode/*.vsix \
+            --verify-tag \
+            --title "VS Code $VSCODE_VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
+
   zed:
     if: startsWith(github.ref, 'refs/tags/zed/')
     runs-on: ubuntu-latest
@@ -61,6 +86,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -77,11 +104,34 @@ jobs:
       - name: Get Zed version
         run: echo "ZED_VERSION=$(sed -n 's/^version *= *\"\(.*\)\"/\1/p' editors/zed/extension.toml)" >> $GITHUB_ENV
 
+      - name: Check tag against Zed version
+        run: |
+          if [ "$GITHUB_REF_NAME" != "zed/v$ZED_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $ZED_VERSION"
+            exit 1
+          fi
+
       - name: Upload Zed artifact
         uses: actions/upload-artifact@v6
         with:
           name: "monochromator-zed-${{ env.ZED_VERSION }}"
           path: "editors/zed/"
+
+      - name: Zip Zed extension
+        working-directory: editors/zed
+        run: zip -r "$RUNNER_TEMP/monochromator-zed-$ZED_VERSION.zip" .
+
+      - name: Get release notes from CHANGELOG
+        run: awk -v version="$ZED_VERSION" '/^## \[/ { in_section = index($0, "## [" version "]") == 1; next } in_section' editors/zed/CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/monochromator-zed-$ZED_VERSION.zip" \
+            --verify-tag \
+            --title "Zed $ZED_VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
 
   helix:
     if: startsWith(github.ref, 'refs/tags/helix/')
@@ -90,6 +140,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -106,11 +158,34 @@ jobs:
       - name: Get Helix version
         run: echo "HELIX_VERSION=$(cat editors/helix/version.txt)" >> $GITHUB_ENV
 
+      - name: Check tag against Helix version
+        run: |
+          if [ "$GITHUB_REF_NAME" != "helix/v$HELIX_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $HELIX_VERSION"
+            exit 1
+          fi
+
       - name: Upload Helix artifact
         uses: actions/upload-artifact@v6
         with:
           name: "monochromator-helix-${{ env.HELIX_VERSION }}"
           path: "editors/helix/"
+
+      - name: Zip Helix themes
+        working-directory: editors/helix
+        run: zip -r "$RUNNER_TEMP/monochromator-helix-$HELIX_VERSION.zip" .
+
+      - name: Get release notes from CHANGELOG
+        run: awk -v version="$HELIX_VERSION" '/^## \[/ { in_section = index($0, "## [" version "]") == 1; next } in_section' editors/helix/CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/monochromator-helix-$HELIX_VERSION.zip" \
+            --verify-tag \
+            --title "Helix $HELIX_VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
 
   neovim:
     if: startsWith(github.ref, 'refs/tags/neovim/')
@@ -119,6 +194,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -135,8 +212,31 @@ jobs:
       - name: Get Neovim version
         run: echo "NEOVIM_VERSION=$(cat editors/neovim/version.txt)" >> $GITHUB_ENV
 
+      - name: Check tag against Neovim version
+        run: |
+          if [ "$GITHUB_REF_NAME" != "neovim/v$NEOVIM_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $NEOVIM_VERSION"
+            exit 1
+          fi
+
       - name: Upload Neovim artifact
         uses: actions/upload-artifact@v6
         with:
           name: "monochromator-neovim-${{ env.NEOVIM_VERSION }}"
           path: "editors/neovim/"
+
+      - name: Zip Neovim color schemes
+        working-directory: editors/neovim
+        run: zip -r "$RUNNER_TEMP/monochromator-neovim-$NEOVIM_VERSION.zip" .
+
+      - name: Get release notes from CHANGELOG
+        run: awk -v version="$NEOVIM_VERSION" '/^## \[/ { in_section = index($0, "## [" version "]") == 1; next } in_section' editors/neovim/CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/monochromator-neovim-$NEOVIM_VERSION.zip" \
+            --verify-tag \
+            --title "Neovim $NEOVIM_VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"

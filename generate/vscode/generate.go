@@ -572,8 +572,6 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"editorWarning.foreground":                            p.Orange,
 		"editorWidget.background":                             p.BGSecondary,
 		"errorForeground":                                     p.Red,
-		"extensionButton.background":                          p.BGElevated,
-		"extensionButton.foreground":                          palette.Pick(mode, p.FG, "#ffffff"),
 		"focusBorder":                                         "#00000000",
 		"gitDecoration.addedResourceForeground":               p.Green,
 		"gitDecoration.conflictingResourceForeground":         p.Red,

@@ -478,8 +478,9 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"breadcrumb.foreground":                               p.FGMuted,
 		"button.background":                                   p.BGElevated,
 		"button.foreground":                                   palette.Pick(mode, p.FG, "#ffffff"),
-		"button.secondaryBackground":                          p.BGElevated + "80",
+		"button.secondaryBackground":                          p.BGSelection,
 		"button.secondaryForeground":                          p.FG,
+		"button.secondaryHoverBackground":                     palette.Pick(mode, p.BGElevated, p.Border+"99"), // If not set, VS Code lightens list.hoverBackground, and the light button turns almost white.
 		"checkbox.background":                                 p.BG,
 		"commandCenter.activeBackground":                      p.BG,
 		"commandCenter.activeBorder":                          p.Border + "80",

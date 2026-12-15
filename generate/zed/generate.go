@@ -67,6 +67,7 @@ func buildStyle(mode string, p palette.Palette, syntax map[string]any, accent, h
 		selection = accent + "4d"
 	}
 	return map[string]any{
+		"accents":                       []string{p.Blue, p.Magenta, p.Green, p.Cyan, p.Yellow}, // Zed draws the Git graph in these colors.
 		"background":                    p.BG,
 		"border":                        p.BGSecondary,
 		"border.disabled":               p.BGSecondary,

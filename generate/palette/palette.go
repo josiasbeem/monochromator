@@ -160,7 +160,7 @@ func Load(paletteDir string) (*Config, error) {
 }
 
 // Pick returns dark if mode is "dark" and light for any other mode.
-func Pick(mode, dark, light string) string {
+func Pick[T any](mode string, dark, light T) T {
 	if mode == "dark" {
 		return dark
 	}

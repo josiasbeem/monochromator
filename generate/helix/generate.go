@@ -166,7 +166,7 @@ func buildUI(jumpLabel color) map[string]style {
 // Helix has no alpha channel, so the generator blends the transparent
 // VS Code colors with the background. 0x4d is about 30%. An empty
 // accentName gives the colors of the plain theme.
-func buildPalette(p palette.Palette, accentName string) (map[color]string, error) {
+func buildPalette(mode string, p palette.Palette, accentName string) (map[color]string, error) {
 	colors := map[color]string{
 		bg:          p.BG,
 		bgLine:      p.BGLine,
@@ -183,15 +183,15 @@ func buildPalette(p palette.Palette, accentName string) (map[color]string, error
 		selection:   p.BGSelection,
 	}
 
-	faintHex, err := blend(p.FGMuted, p.BG, 0x50)
+	faintHex, err := blend(p.FGMuted, p.BG, palette.Pick[uint8](mode, 0x40, 0x50))
 	if err != nil {
 		return nil, fmt.Errorf("mixing faint color: %w", err)
 	}
 	colors[fgFaint] = faintHex
 
-	// An inlay hint's box is the selection gray at 75%, as in VS Code. The
-	// text sits on the box, so the box is the background it's blended with.
-	inlayHex, err := blend(p.BGSelection, p.BG, 0xbf)
+	// An inlay hint's box is the selection gray, as in VS Code. The text
+	// sits on the box, so the box is the background it's blended with.
+	inlayHex, err := blend(p.BGSelection, p.BG, palette.Pick[uint8](mode, 0x66, 0xbf))
 	if err != nil {
 		return nil, fmt.Errorf("mixing inlay hint color: %w", err)
 	}
@@ -200,7 +200,7 @@ func buildPalette(p palette.Palette, accentName string) (map[color]string, error
 	if err != nil {
 		return nil, fmt.Errorf("mixing inlay hint text color: %w", err)
 	}
-	colors[inlayText] = inlayTextHex
+	colors[inlayText] = palette.Pick(mode, p.FGMuted, inlayTextHex)
 
 	if accentName != "" {
 		accentHex, err := p.Color(accentName)
@@ -321,7 +321,7 @@ func Generate(cfg *palette.Config, outputDir string) error {
 	for _, mode := range []string{"dark", "light"} {
 		p := cfg.Palettes[mode]
 
-		colors, err := buildPalette(p, "")
+		colors, err := buildPalette(mode, p, "")
 		if err != nil {
 			return fmt.Errorf("building %s plain palette: %w", mode, err)
 		}
@@ -338,7 +338,7 @@ func Generate(cfg *palette.Config, outputDir string) error {
 				fileName += "-" + v.Name
 			}
 
-			colors, err := buildPalette(p, v.Color)
+			colors, err := buildPalette(mode, p, v.Color)
 			if err != nil {
 				return fmt.Errorf("building %s palette: %w", fileName, err)
 			}

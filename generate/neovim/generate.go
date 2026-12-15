@@ -16,7 +16,6 @@ import (
 type color string
 
 const (
-	accent         color = "accent"
 	bg             color = "bg"
 	bgLine         color = "bg_line"
 	bgSecondary    color = "bg_secondary"
@@ -42,6 +41,7 @@ const (
 	literalColor   color = "literal"
 	magenta        color = "magenta"
 	orange         color = "orange"
+	placeholder    color = "placeholder"
 	red            color = "red"
 	reference      color = "reference"
 	referenceWrite color = "reference_write"
@@ -159,15 +159,15 @@ func plainSyntax() map[string]style {
 // which Neovim uses for languages without a tree-sitter parser.
 func defaultSyntax() map[string]style {
 	var (
-		gray             = syntaxStyle(fgPunctuation)
-		boldItalicGray   = syntaxStyle(fgMuted, bold, italic)
-		italicGray       = syntaxStyle(fgMuted, italic)
-		text             = syntaxStyle(fg)
-		boldText         = syntaxStyle(fgStrong, bold)
-		italicText       = syntaxStyle(fgContrast, italic)
-		underlineText    = syntaxStyle(fgStrong, underline)
-		literal          = syntaxStyle(literalColor)
-		underlineLiteral = syntaxStyle(accent, underline)
+		gray           = syntaxStyle(fgPunctuation)
+		boldItalicGray = syntaxStyle(fgMuted, bold, italic)
+		italicGray     = syntaxStyle(fgMuted, italic)
+		text           = syntaxStyle(fg)
+		boldText       = syntaxStyle(fgStrong, bold)
+		italicText     = syntaxStyle(fgContrast, italic)
+		underlineText  = syntaxStyle(fgStrong, underline)
+		literal        = syntaxStyle(literalColor)
+		boldLiteral    = syntaxStyle(placeholder, bold)
 	)
 	syntax := map[string]style{
 		"@attribute":                   gray,
@@ -210,7 +210,7 @@ func defaultSyntax() map[string]style {
 		"@punctuation":                 gray,
 		"@punctuation.special":         gray,
 		"@string":                      literal,
-		"@string.escape":               underlineLiteral,
+		"@string.escape":               boldLiteral,
 		"@string.regexp":               literal,
 		"@string.special":              literal,
 		"@string.special.path":         text,
@@ -235,7 +235,7 @@ func defaultSyntax() map[string]style {
 		"Operator":                    gray,
 		"PreProc":                     boldText,
 		"Special":                     text,
-		"SpecialChar":                 underlineLiteral,
+		"SpecialChar":                 boldLiteral,
 		"SpecialComment":              italicGray,
 		"Statement":                   boldText,
 		"StorageClass":                boldText,
@@ -284,19 +284,19 @@ func defaultSyntax() map[string]style {
 		"@type.css":       boldText,
 		"@type.scss":      boldText,
 
-		// Format placeholders such as "%s" are underlined.
-		"@character.printf": underlineLiteral,
+		// Format placeholders such as "%s" are bold.
+		"@character.printf": boldLiteral,
 
 		// Haskell: data constructors use the text color.
 		"@constructor.haskell": text,
 
-		// String interpolation delimiters such as "${" and "}" are underlined.
-		"@punctuation.special.c_sharp":    underlineLiteral,
-		"@punctuation.special.dart":       underlineLiteral,
-		"@punctuation.special.javascript": underlineLiteral,
-		"@punctuation.special.python":     underlineLiteral,
-		"@punctuation.special.tsx":        underlineLiteral,
-		"@punctuation.special.typescript": underlineLiteral,
+		// String interpolation delimiters such as "${" and "}" are bold.
+		"@punctuation.special.c_sharp":    boldLiteral,
+		"@punctuation.special.dart":       boldLiteral,
+		"@punctuation.special.javascript": boldLiteral,
+		"@punctuation.special.python":     boldLiteral,
+		"@punctuation.special.tsx":        boldLiteral,
+		"@punctuation.special.typescript": boldLiteral,
 
 		// LaTeX: commands are bold. Their arguments, titles, and formatted
 		// text use the text color.
@@ -513,10 +513,10 @@ func buildPalette(mode string, p palette.Palette, accentName string) (map[color]
 		if err != nil {
 			return nil, fmt.Errorf("resolving accent: %w", err)
 		}
-		colors[accent] = accentHex
 		colors[fgPunctuation] = p.FGPunctuation
 		colors[fgStrong] = p.FGStrong
 		colors[literalColor] = p.Literal[accentName]
+		colors[placeholder] = p.Placeholder[accentName]
 		mixes = append(mixes, mix{referenceWrite, accentHex, 0x40}, mix{selection, accentHex, 0x4d})
 	}
 

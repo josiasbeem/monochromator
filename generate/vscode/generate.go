@@ -13,8 +13,7 @@ import (
 )
 
 // The scope* lists group TextMate scopes by style. The list name gives
-// the font style and the color group: Gray = FGMuted, Text = FG or
-// FGContrast, Literals = the accent color. Keep the lists sorted.
+// the font style and the color group. Keep the lists sorted.
 var scopeGray = []string{
 	"constant.character.escape.content.typst",
 	"constant.other.symbol.typst",
@@ -783,20 +782,20 @@ func buildDefaultTheme(mode string, p palette.Palette, accent string) map[string
 			"debugTokenExpression.number":                         accent,
 			"debugTokenExpression.string":                         accent,
 			"editor.selectionBackground":                          accent + "4d",
-			"editorBracketHighlight.foreground1":                  p.FGMuted,
-			"editorBracketHighlight.foreground2":                  p.FGMuted,
-			"editorBracketHighlight.foreground3":                  p.FGMuted,
-			"editorBracketHighlight.foreground4":                  p.FGMuted,
-			"editorBracketHighlight.foreground5":                  p.FGMuted,
-			"editorBracketHighlight.foreground6":                  p.FGMuted,
-			"editorBracketHighlight.unexpectedBracket.foreground": p.FGMuted,
-			"editorBracketMatch.border":                           p.FGMuted,
+			"editorBracketHighlight.foreground1":                  p.FGPunctuation,
+			"editorBracketHighlight.foreground2":                  p.FGPunctuation,
+			"editorBracketHighlight.foreground3":                  p.FGPunctuation,
+			"editorBracketHighlight.foreground4":                  p.FGPunctuation,
+			"editorBracketHighlight.foreground5":                  p.FGPunctuation,
+			"editorBracketHighlight.foreground6":                  p.FGPunctuation,
+			"editorBracketHighlight.unexpectedBracket.foreground": p.FGPunctuation,
+			"editorBracketMatch.border":                           p.FGPunctuation,
 			"selection.background":                                accent + "4d",
 		},
 		"include": "./plain.json",
 		"name":    "Monochromator " + modeLabel,
 		"tokenColors": []any{
-			tokenRule(scopeGray, p.FGMuted, "normal"),
+			tokenRule(scopeGray, p.FGPunctuation, "normal"),
 			tokenRule(scopeBoldItalicGray, p.FGMuted, "bold italic"),
 			tokenRule(scopeItalicGray, p.FGMuted, "italic"),
 			tokenRule(scopeText, p.FG, "normal"),

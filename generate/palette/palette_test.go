@@ -1,0 +1,46 @@
+package palette
+
+import (
+	"strings"
+	"testing"
+)
+
+func validPalette() Palette {
+	return Palette{
+		BGLine:        "#1a1a1e",
+		Blue:          "#02a9ff",
+		FGPunctuation: "#94949b",
+	}
+}
+
+func TestValidateCodeColors(t *testing.T) {
+	tests := []struct {
+		name    string
+		change  func(dark, light *Palette)
+		wantErr string
+	}{
+		{"complete", func(dark, light *Palette) {}, ""},
+		{"missing punctuation", func(dark, light *Palette) { dark.FGPunctuation = "" }, `"dark" palette: fg_punctuation`},
+		{"malformed punctuation", func(dark, light *Palette) { light.FGPunctuation = "94949b" }, `"light" palette: fg_punctuation`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dark, light := validPalette(), validPalette()
+			tt.change(&dark, &light)
+			cfg := Config{
+				Palettes: map[string]Palette{"dark": dark, "light": light},
+				Variants: []Variant{{Name: "default", Color: "blue"}},
+			}
+			err := cfg.Validate()
+			if tt.wantErr == "" {
+				if err != nil {
+					t.Fatalf("Validate() = %v, want no error", err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("Validate() = %v, want an error with %q", err, tt.wantErr)
+			}
+		})
+	}
+}

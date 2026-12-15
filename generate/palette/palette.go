@@ -30,6 +30,8 @@ type Palette struct {
 	Cyan        string `json:"cyan"`
 	Blue        string `json:"blue"`
 	Magenta     string `json:"magenta"`
+
+	FGPunctuation string `json:"fg_punctuation"`
 }
 
 // Variant is one accent-color variant of the theme.
@@ -72,8 +74,8 @@ type Config struct {
 }
 
 // Validate checks that both mode palettes exist and have a line
-// background, that a "default" variant exists, and that each variant has
-// a name and a known color.
+// background and the colors for code, that a "default" variant exists,
+// and that each variant has a name and a known color.
 func (c *Config) Validate() error {
 	for _, mode := range []string{"dark", "light"} {
 		p, ok := c.Palettes[mode]
@@ -82,6 +84,9 @@ func (c *Config) Validate() error {
 		}
 		if p.BGLine == "" {
 			return fmt.Errorf("%q palette has no bg_line", mode)
+		}
+		if _, err := ParseHex(p.FGPunctuation); err != nil {
+			return fmt.Errorf("%q palette: fg_punctuation: %w", mode, err)
 		}
 	}
 

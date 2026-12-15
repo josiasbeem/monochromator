@@ -34,10 +34,12 @@ const (
 	fgFaint        color = "fg_faint"
 	fgMuted        color = "fg_muted"
 	fgPunctuation  color = "fg_punctuation"
+	fgStrong       color = "fg_strong"
 	fold           color = "fold"
 	green          color = "green"
 	inlayHint      color = "inlay_hint"
 	inlayText      color = "inlay_hint_text"
+	literalColor   color = "literal"
 	magenta        color = "magenta"
 	orange         color = "orange"
 	red            color = "red"
@@ -161,10 +163,10 @@ func defaultSyntax() map[string]style {
 		boldItalicGray   = syntaxStyle(fgMuted, bold, italic)
 		italicGray       = syntaxStyle(fgMuted, italic)
 		text             = syntaxStyle(fg)
-		boldText         = syntaxStyle(fgContrast, bold)
+		boldText         = syntaxStyle(fgStrong, bold)
 		italicText       = syntaxStyle(fgContrast, italic)
-		underlineText    = syntaxStyle(fgContrast, underline)
-		literal          = syntaxStyle(accent)
+		underlineText    = syntaxStyle(fgStrong, underline)
+		literal          = syntaxStyle(literalColor)
 		underlineLiteral = syntaxStyle(accent, underline)
 	)
 	syntax := map[string]style{
@@ -464,8 +466,9 @@ var terminalColors = []color{
 }
 
 // Neovim has no alpha channel, so the generator blends the transparent
-// VS Code colors with the background. 0x4d is about 30%.
-func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]string, error) {
+// VS Code colors with the background. 0x4d is about 30%. An empty
+// accentName gives the colors of the plain scheme.
+func buildPalette(mode string, p palette.Palette, accentName string) (map[color]string, error) {
 	colors := map[color]string{
 		bg:            p.BG,
 		bgLine:        p.BGLine,
@@ -505,9 +508,15 @@ func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]s
 		{referenceWrite, p.Blue, 0x40},
 		{search, p.BGSelection, 0xbf},
 	}
-	if accentHex != "" {
+	if accentName != "" {
+		accentHex, err := p.Color(accentName)
+		if err != nil {
+			return nil, fmt.Errorf("resolving accent: %w", err)
+		}
 		colors[accent] = accentHex
 		colors[fgPunctuation] = p.FGPunctuation
+		colors[fgStrong] = p.FGStrong
+		colors[literalColor] = p.Literal[accentName]
 		mixes = append(mixes, mix{referenceWrite, accentHex, 0x40}, mix{selection, accentHex, 0x4d})
 	}
 
@@ -654,17 +663,12 @@ func Generate(cfg *palette.Config, outputDir string) error {
 		}
 
 		for _, v := range cfg.Variants {
-			accentHex, err := p.Color(v.Color)
-			if err != nil {
-				return fmt.Errorf("resolving accent for variant %q: %w", v.Name, err)
-			}
-
 			name := "monochromator-" + mode
 			if v.Name != "default" {
 				name += "-" + v.Name
 			}
 
-			colors, err := buildPalette(mode, p, accentHex)
+			colors, err := buildPalette(mode, p, v.Color)
 			if err != nil {
 				return fmt.Errorf("building %s palette: %w", name, err)
 			}

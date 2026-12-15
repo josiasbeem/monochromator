@@ -16,7 +16,6 @@ import (
 type color string
 
 const (
-	accent         color = "accent"
 	bg             color = "bg"
 	bgLine         color = "bg-line"
 	bgSecondary    color = "bg-secondary"
@@ -50,6 +49,7 @@ const (
 	markOrange     color = "mark-orange"
 	markYellow     color = "mark-yellow"
 	orange         color = "orange"
+	placeholder    color = "placeholder"
 	red            color = "red"
 	reference      color = "reference"
 	search         color = "search"
@@ -111,15 +111,15 @@ func plainSyntax() map[string]style {
 
 func defaultSyntax() map[string]style {
 	var (
-		gray             = syntaxStyle(fgPunctuation)
-		boldItalicGray   = syntaxStyle(fgMuted, bold, italic)
-		italicGray       = syntaxStyle(fgMuted, italic)
-		text             = syntaxStyle(fg)
-		boldText         = syntaxStyle(fgStrong, bold)
-		italicText       = syntaxStyle(fgContrast, italic)
-		underlineText    = syntaxStyle(fgStrong, underline)
-		literal          = syntaxStyle(literalColor)
-		underlineLiteral = syntaxStyle(accent, underline)
+		gray           = syntaxStyle(fgPunctuation)
+		boldItalicGray = syntaxStyle(fgMuted, bold, italic)
+		italicGray     = syntaxStyle(fgMuted, italic)
+		text           = syntaxStyle(fg)
+		boldText       = syntaxStyle(fgStrong, bold)
+		italicText     = syntaxStyle(fgContrast, italic)
+		underlineText  = syntaxStyle(fgStrong, underline)
+		literal        = syntaxStyle(literalColor)
+		boldLiteral    = syntaxStyle(placeholder, bold)
 	)
 	return map[string]style{
 		"font-lock-bracket-face":           gray,
@@ -131,11 +131,11 @@ func defaultSyntax() map[string]style {
 		"font-lock-delimiter-face":            gray,
 		"font-lock-doc-face":                  italicGray,
 		"font-lock-doc-markup-face":           boldItalicGray,
-		"font-lock-escape-face":               underlineLiteral,
+		"font-lock-escape-face":               boldLiteral,
 		"font-lock-function-call-face":        italicText,
 		"font-lock-function-name-face":        italicText,
 		"font-lock-keyword-face":              boldText,
-		"font-lock-misc-punctuation-face":     underlineLiteral,
+		"font-lock-misc-punctuation-face":     boldLiteral,
 		"font-lock-negation-char-face":        gray,
 		"font-lock-number-face":               literal,
 		"font-lock-operator-face":             gray,
@@ -144,8 +144,8 @@ func defaultSyntax() map[string]style {
 		"font-lock-property-use-face":         text,
 		"font-lock-punctuation-face":          gray,
 		"font-lock-regexp-face":               literal,
-		"font-lock-regexp-grouping-backslash": underlineLiteral,
-		"font-lock-regexp-grouping-construct": underlineLiteral,
+		"font-lock-regexp-grouping-backslash": boldLiteral,
+		"font-lock-regexp-grouping-construct": boldLiteral,
 		"font-lock-string-face":               literal,
 		"font-lock-type-face":                 underlineText,
 		"font-lock-variable-name-face":        text,
@@ -174,7 +174,7 @@ func defaultSyntax() map[string]style {
 		"nxml-processing-instruction-content": text,
 		"nxml-prolog-literal-content":         literal,
 		"nxml-prolog-literal-delimiter":       literal,
-		"nxml-ref":                            underlineLiteral,
+		"nxml-ref":                            boldLiteral,
 		"org-block":                           text,
 		"org-checkbox":                        gray,
 		"org-code":                            literal,
@@ -587,10 +587,10 @@ func buildPalette(mode string, p palette.Palette, accentName string) (map[color]
 		if err != nil {
 			return nil, fmt.Errorf("resolving accent: %w", err)
 		}
-		colors[accent] = accentHex
 		colors[fgPunctuation] = p.FGPunctuation
 		colors[fgStrong] = p.FGStrong
 		colors[literalColor] = p.Literal[accentName]
+		colors[placeholder] = p.Placeholder[accentName]
 		mixes = append(mixes, mix{selection, accentHex, 0x4d})
 	}
 

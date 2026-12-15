@@ -26,8 +26,8 @@ func TestStyleLisp(t *testing.T) {
 		},
 		{
 			"opaque style with an underline",
-			syntaxStyle(accent, underline),
-			"(:foreground ,accent :weight normal :slant normal :underline t)",
+			syntaxStyle(literalColor, underline),
+			"(:foreground ,literal :weight normal :slant normal :underline t)",
 		},
 		{"wavy underline", style{wave: red}, "(:underline (:style wave :color ,red))"},
 		{
@@ -56,7 +56,7 @@ func TestRenderThemeRejectsBrokenThemes(t *testing.T) {
 		style  style
 		colors map[color]string
 	}{
-		{"color that is not in the palette", style{fg: accent}, map[color]string{fg: "#cbccd0"}},
+		{"color that is not in the palette", style{fg: literalColor}, map[color]string{fg: "#cbccd0"}},
 		{"palette entry that is not a hex color", style{fg: fg}, map[color]string{fg: "white"}},
 	}
 	for _, tt := range tests {
@@ -139,8 +139,8 @@ func TestGenerate(t *testing.T) {
 			if !slices.Equal(used, bound) {
 				t.Errorf("the faces use the colors %v, but the file binds %v", used, bound)
 			}
-			if strings.HasSuffix(name, "-plain") && slices.Contains(bound, string(accent)) {
-				t.Error("a plain theme uses the accent color")
+			if strings.HasSuffix(name, "-plain") && slices.Contains(bound, string(literalColor)) {
+				t.Error("a plain theme uses the literal color")
 			}
 		})
 	}

@@ -61,7 +61,7 @@ func defaultSyntax(p palette.Palette, accentName string) map[string]any {
 // Color values with eight hex digits carry an alpha channel: the last
 // two digits set the opacity ("4d" is about 30%).
 
-func buildStyle(mode string, p palette.Palette, syntax map[string]any, accent string) map[string]any {
+func buildStyle(mode string, p palette.Palette, syntax map[string]any, accent, hover string) map[string]any {
 	selection := p.BGSelection
 	if accent != "" {
 		selection = accent + "4d"
@@ -97,13 +97,13 @@ func buildStyle(mode string, p palette.Palette, syntax map[string]any, accent st
 		"element.active":                               p.BGSelection,
 		"element.background":                           p.BGSelection,
 		"element.disabled":                             p.BGSecondary,
-		"element.hover":                                p.BGSelection,
+		"element.hover":                                hover,
 		"element.selected":                             p.BGSelection,
 		"elevated_surface.background":                  p.BGSecondary,
 		"ghost_element.active":                         p.BGSelection,
 		"ghost_element.background":                     "#00000000",
 		"ghost_element.disabled":                       p.BGSecondary,
-		"ghost_element.hover":                          p.BGSelection,
+		"ghost_element.hover":                          hover,
 		"ghost_element.selected":                       p.BGSelection,
 		"error":                                        p.Red,
 		"hidden":                                       p.FGMuted,
@@ -216,12 +216,18 @@ func Generate(cfg *palette.Config, outputDir string) error {
 		p := cfg.Palettes[mode]
 		modeLabel := palette.Pick(mode, "Dark", "Light")
 
+		// Opaque, because Zed also draws the border of a hovered row in this color.
+		hover, err := palette.Blend(p.BGSelection, p.BGSecondary, 0x80)
+		if err != nil {
+			return fmt.Errorf("mixing the hover color: %w", err)
+		}
+
 		if err := writeJSON(filepath.Join(outputDir, mode+"-plain.json"), buildThemeFamily(
 			"Monochromator "+modeLabel+" Plain",
 			buildTheme(
 				"Monochromator "+modeLabel+" Plain",
 				mode,
-				buildStyle(mode, p, plainSyntax(p), ""),
+				buildStyle(mode, p, plainSyntax(p), "", hover),
 			),
 		)); err != nil {
 			return fmt.Errorf("writing %s-plain.json: %w", mode, err)
@@ -246,7 +252,7 @@ func Generate(cfg *palette.Config, outputDir string) error {
 				buildTheme(
 					themeName,
 					mode,
-					buildStyle(mode, p, defaultSyntax(p, v.Color), accent),
+					buildStyle(mode, p, defaultSyntax(p, v.Color), accent, hover),
 				),
 			)); err != nil {
 				return fmt.Errorf("writing %s-%s.json: %w", mode, v.Name, err)

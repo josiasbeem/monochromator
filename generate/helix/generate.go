@@ -16,23 +16,24 @@ import (
 type color string
 
 const (
-	accent      color = "accent"
-	bg          color = "bg"
-	bgLine      color = "bg_line"
-	bgSecondary color = "bg_secondary"
-	bgSelection color = "bg_selection"
-	blue        color = "blue"
-	border      color = "border"
-	fgFaint     color = "fg_faint"
-	fg          color = "fg"
-	fgContrast  color = "fg_contrast"
-	fgMuted     color = "fg_muted"
-	green       color = "green"
-	inlayHint   color = "inlay_hint"
-	inlayText   color = "inlay_hint_text"
-	orange      color = "orange"
-	red         color = "red"
-	selection   color = "selection"
+	accent        color = "accent"
+	bg            color = "bg"
+	bgLine        color = "bg_line"
+	bgSecondary   color = "bg_secondary"
+	bgSelection   color = "bg_selection"
+	blue          color = "blue"
+	border        color = "border"
+	fgFaint       color = "fg_faint"
+	fg            color = "fg"
+	fgContrast    color = "fg_contrast"
+	fgMuted       color = "fg_muted"
+	fgPunctuation color = "fg_punctuation"
+	green         color = "green"
+	inlayHint     color = "inlay_hint"
+	inlayText     color = "inlay_hint_text"
+	orange        color = "orange"
+	red           color = "red"
+	selection     color = "selection"
 )
 
 type modifier string
@@ -72,7 +73,7 @@ func plainSyntax() map[string]style {
 func defaultSyntax() map[string]style {
 	syntax := plainSyntax()
 	maps.Copy(syntax, map[string]style{
-		"attribute":                 {fg: fgMuted},
+		"attribute":                 {fg: fgPunctuation},
 		"constant":                  {fg: fg},
 		"constant.builtin":          {fg: accent},
 		"constant.character":        {fg: accent},
@@ -81,31 +82,31 @@ func defaultSyntax() map[string]style {
 		"constructor":               {fg: fgContrast, modifiers: []modifier{italic}},
 		"function":                  {fg: fgContrast, modifiers: []modifier{italic}},
 		"keyword":                   {fg: fgContrast, modifiers: []modifier{bold}},
-		"keyword.operator":          {fg: fgMuted},
+		"keyword.operator":          {fg: fgPunctuation},
 		// Rust gives the "&" in reference types this scope. It's an operator,
 		// so it isn't bold.
-		"keyword.storage.modifier.ref": {fg: fgMuted},
+		"keyword.storage.modifier.ref": {fg: fgPunctuation},
 		"label":                        {fg: fgContrast, modifiers: []modifier{bold}},
 		"markup.bold":                  {fg: fgContrast, modifiers: []modifier{bold}},
 		"markup.heading":               {fg: fgContrast, modifiers: []modifier{bold}},
-		"markup.heading.marker":        {fg: fgMuted},
+		"markup.heading.marker":        {fg: fgPunctuation},
 		"markup.italic":                {fg: fg, modifiers: []modifier{italic}},
 		"markup.link.url":              {underline: line},
-		"markup.list":                  {fg: fgMuted},
+		"markup.list":                  {fg: fgPunctuation},
 		"markup.quote":                 {fg: fgMuted, modifiers: []modifier{italic}},
 		"markup.raw":                   {fg: accent},
 		// Code blocks contain other languages, so their base is the text color.
 		"markup.raw.block":      {fg: fg},
 		"markup.strikethrough":  {modifiers: []modifier{crossedOut}},
 		"namespace":             {fg: fg},
-		"operator":              {fg: fgMuted},
-		"punctuation":           {fg: fgMuted},
+		"operator":              {fg: fgPunctuation},
+		"punctuation":           {fg: fgPunctuation},
 		"string":                {fg: accent},
 		"string.special.symbol": {fg: fg},
 		"tag":                   {fg: fgContrast, modifiers: []modifier{bold}},
 		"type":                  {fg: fgContrast, underline: line},
 		"variable":              {fg: fg},
-		"variable.builtin":      {fg: fgMuted},
+		"variable.builtin":      {fg: fgPunctuation},
 	})
 	return syntax
 }
@@ -203,6 +204,7 @@ func buildPalette(p palette.Palette, accentHex string) (map[color]string, error)
 			return nil, fmt.Errorf("mixing selection color: %w", err)
 		}
 		colors[accent] = accentHex
+		colors[fgPunctuation] = p.FGPunctuation
 		colors[selection] = selectionHex
 	}
 

@@ -32,6 +32,10 @@ type Palette struct {
 	Magenta     string `json:"magenta"`
 
 	FGPunctuation string `json:"fg_punctuation"`
+	FGStrong      string `json:"fg_strong"`
+
+	// Keyed by accent color name, such as "cyan".
+	Literal map[string]string `json:"literal"`
 }
 
 // Variant is one accent-color variant of the theme.
@@ -88,6 +92,9 @@ func (c *Config) Validate() error {
 		if _, err := ParseHex(p.FGPunctuation); err != nil {
 			return fmt.Errorf("%q palette: fg_punctuation: %w", mode, err)
 		}
+		if _, err := ParseHex(p.FGStrong); err != nil {
+			return fmt.Errorf("%q palette: fg_strong: %w", mode, err)
+		}
 	}
 
 	if len(c.Variants) == 0 {
@@ -104,6 +111,11 @@ func (c *Config) Validate() error {
 		}
 		if _, err := c.Palettes["dark"].Color(v.Color); err != nil {
 			return fmt.Errorf("variant %q: %w", v.Name, err)
+		}
+		for _, mode := range []string{"dark", "light"} {
+			if _, err := ParseHex(c.Palettes[mode].Literal[v.Color]); err != nil {
+				return fmt.Errorf("%q palette: literal.%s: %w", mode, v.Color, err)
+			}
 		}
 	}
 

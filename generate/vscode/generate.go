@@ -771,17 +771,22 @@ func buildPlainTheme(mode string, p palette.Palette) map[string]any {
 	}
 }
 
-func buildDefaultTheme(mode string, p palette.Palette, accent string) map[string]any {
+type accentSet struct {
+	UI      string
+	Literal string
+}
+
+func buildDefaultTheme(mode string, p palette.Palette, accent accentSet) map[string]any {
 	modeLabel := palette.Pick(mode, "Dark", "Light")
 	return map[string]any{
 		"colors": map[string]string{
 			// Debug values get the literal color, like the code in the
 			// editor. The plain theme has no accent, so there they keep
 			// the text color.
-			"debugTokenExpression.boolean":                        accent,
-			"debugTokenExpression.number":                         accent,
-			"debugTokenExpression.string":                         accent,
-			"editor.selectionBackground":                          accent + "4d",
+			"debugTokenExpression.boolean":                        accent.Literal,
+			"debugTokenExpression.number":                         accent.Literal,
+			"debugTokenExpression.string":                         accent.Literal,
+			"editor.selectionBackground":                          accent.UI + "4d",
 			"editorBracketHighlight.foreground1":                  p.FGPunctuation,
 			"editorBracketHighlight.foreground2":                  p.FGPunctuation,
 			"editorBracketHighlight.foreground3":                  p.FGPunctuation,
@@ -790,7 +795,7 @@ func buildDefaultTheme(mode string, p palette.Palette, accent string) map[string
 			"editorBracketHighlight.foreground6":                  p.FGPunctuation,
 			"editorBracketHighlight.unexpectedBracket.foreground": p.FGPunctuation,
 			"editorBracketMatch.border":                           p.FGPunctuation,
-			"selection.background":                                accent + "4d",
+			"selection.background":                                accent.UI + "4d",
 		},
 		"include": "./plain.json",
 		"name":    "Monochromator " + modeLabel,
@@ -799,11 +804,11 @@ func buildDefaultTheme(mode string, p palette.Palette, accent string) map[string
 			tokenRule(scopeBoldItalicGray, p.FGMuted, "bold italic"),
 			tokenRule(scopeItalicGray, p.FGMuted, "italic"),
 			tokenRule(scopeText, p.FG, "normal"),
-			tokenRule(scopeBoldText, p.FGContrast, "bold"),
+			tokenRule(scopeBoldText, p.FGStrong, "bold"),
 			tokenRule(scopeItalicText, p.FGContrast, "italic"),
-			tokenRule(scopeUnderlineText, p.FGContrast, "underline"),
-			tokenRule(scopeLiterals, accent, "normal"),
-			tokenRule(scopeUnderlineLiterals, accent, "underline"),
+			tokenRule(scopeUnderlineText, p.FGStrong, "underline"),
+			tokenRule(scopeLiterals, accent.Literal, "normal"),
+			tokenRule(scopeUnderlineLiterals, accent.Literal, "underline"),
 			// Diff lines use green and red to show what changed, like the
 			// editor's diff colors. The selectors end in ".diff" because
 			// the log and git-commit grammars also use markup.inserted and
@@ -820,23 +825,23 @@ func buildDefaultTheme(mode string, p palette.Palette, accent string) map[string
 // A variant theme only overrides the accent rules and inherits all other
 // rules from default.json through the "include" chain
 // (variant -> default -> plain).
-func buildVariantTheme(mode, variantName, accent string) map[string]any {
+func buildVariantTheme(mode, variantName string, accent accentSet) map[string]any {
 	modeLabel := palette.Pick(mode, "Dark", "Light")
 	label := strings.ToUpper(variantName[:1]) + variantName[1:]
 	return map[string]any{
 		"colors": map[string]string{
-			"debugTokenExpression.boolean":         accent,
-			"debugTokenExpression.number":          accent,
-			"debugTokenExpression.string":          accent,
-			"editor.selectionBackground":           accent + "4d",
-			"editor.wordHighlightStrongBackground": accent + "40",
-			"selection.background":                 accent + "4d",
+			"debugTokenExpression.boolean":         accent.Literal,
+			"debugTokenExpression.number":          accent.Literal,
+			"debugTokenExpression.string":          accent.Literal,
+			"editor.selectionBackground":           accent.UI + "4d",
+			"editor.wordHighlightStrongBackground": accent.UI + "40",
+			"selection.background":                 accent.UI + "4d",
 		},
 		"include": "./default.json",
 		"name":    "Monochromator " + modeLabel + " " + label,
 		"tokenColors": []any{
-			tokenRule(scopeLiterals, accent, "normal"),
-			tokenRule(scopeUnderlineLiterals, accent, "underline"),
+			tokenRule(scopeLiterals, accent.Literal, "normal"),
+			tokenRule(scopeUnderlineLiterals, accent.Literal, "underline"),
 		},
 	}
 }
@@ -866,10 +871,11 @@ func Generate(cfg *palette.Config, outputDir string) error {
 		}
 
 		for _, v := range cfg.Variants {
-			accent, err := p.Color(v.Color)
+			ui, err := p.Color(v.Color)
 			if err != nil {
 				return fmt.Errorf("resolving accent for variant %q: %w", v.Name, err)
 			}
+			accent := accentSet{UI: ui, Literal: p.Literal[v.Color]}
 
 			var theme map[string]any
 			if v.Name == "default" {

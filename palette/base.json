@@ -7,6 +7,7 @@
     "bg_line": "#1a1a1e",
     "fg": "#cbccd0",
     "fg_contrast": "#ffffff",
+    "fg_strong": "#f4f4f5",
     "fg_muted": "#808087",
     "fg_punctuation": "#94949b",
     "border": "#505058",
@@ -16,7 +17,16 @@
     "green": "#30df81",
     "cyan": "#00f3ff",
     "blue": "#02a9ff",
-    "magenta": "#d559ff"
+    "magenta": "#d559ff",
+    "literal": {
+      "red": "#fd6662",
+      "orange": "#fab566",
+      "yellow": "#f8f174",
+      "green": "#5cde8f",
+      "cyan": "#57eff9",
+      "blue": "#46b1fa",
+      "magenta": "#d671fb"
+    }
   },
   "light": {
     "bg": "#ffffff",
@@ -26,6 +36,7 @@
     "bg_line": "#f0f0f2",
     "fg": "#303035",
     "fg_contrast": "#000000",
+    "fg_strong": "#000000",
     "fg_muted": "#76767d",
     "fg_punctuation": "#76767d",
     "border": "#a1a2a8",
@@ -35,6 +46,15 @@
     "green": "#006032",
     "cyan": "#005b6e",
     "blue": "#0745cb",
-    "magenta": "#8714a9"
+    "magenta": "#8714a9",
+    "literal": {
+      "red": "#aa0012",
+      "orange": "#8d3800",
+      "yellow": "#635100",
+      "green": "#006032",
+      "cyan": "#005b6e",
+      "blue": "#0745cb",
+      "magenta": "#8714a9"
+    }
   }
 }

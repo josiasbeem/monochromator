@@ -572,7 +572,7 @@ func buildPalette(mode string, p palette.Palette, accentName string) (map[color]
 		{diffTextAdd, p.Green, 0x4d},
 		{diffTextDelete, p.Red, 0x4d},
 		{fgFaint, p.FGMuted, 0x50},
-		{inlayHint, p.BGSelection, 0xbf},
+		{inlayHint, p.BGSelection, palette.Pick[uint8](mode, 0x66, 0xbf)},
 		{markBlue, p.Blue, 0x4d},
 		{markCyan, p.Cyan, 0x4d},
 		{markGreen, p.Green, 0x4d},
@@ -607,7 +607,7 @@ func buildPalette(mode string, p palette.Palette, accentName string) (map[color]
 	if err != nil {
 		return nil, fmt.Errorf("mixing %s: %w", inlayText, err)
 	}
-	colors[inlayText] = inlayTextHex
+	colors[inlayText] = palette.Pick(mode, p.FGMuted, inlayTextHex)
 	return colors, nil
 }
 

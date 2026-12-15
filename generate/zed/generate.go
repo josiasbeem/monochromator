@@ -23,7 +23,7 @@ func defaultSyntax(p palette.Palette, accent string) map[string]any {
 	// Zed themes can't underline text, so types get the contrast color
 	// (without bold) and escapes get the plain accent color.
 	maps.Copy(syntax, map[string]any{
-		"attribute":             map[string]any{"color": p.FGMuted},
+		"attribute":             map[string]any{"color": p.FGPunctuation},
 		"boolean":               map[string]any{"color": accent},
 		"constant":              map[string]any{"color": p.FG},
 		"constant.builtin":      map[string]any{"color": accent},
@@ -31,15 +31,15 @@ func defaultSyntax(p palette.Palette, accent string) map[string]any {
 		"emphasis":              map[string]any{"color": p.FG, "font_style": "italic"},
 		"emphasis.strong":       map[string]any{"color": p.FGContrast, "font_weight": 700},
 		"function":              map[string]any{"color": p.FGContrast, "font_style": "italic"},
-		"function.decorator":    map[string]any{"color": p.FGMuted},
+		"function.decorator":    map[string]any{"color": p.FGPunctuation},
 		"keyword":               map[string]any{"color": p.FGContrast, "font_weight": 700},
 		"keyword.jsdoc":         map[string]any{"color": p.FGMuted, "font_style": "italic", "font_weight": 700},
-		"keyword.operator":      map[string]any{"color": p.FGMuted},
+		"keyword.operator":      map[string]any{"color": p.FGPunctuation},
 		"lifetime":              map[string]any{"color": p.FGContrast},
 		"number":                map[string]any{"color": accent},
-		"operator":              map[string]any{"color": p.FGMuted},
+		"operator":              map[string]any{"color": p.FGPunctuation},
 		"property":              map[string]any{"color": p.FG},
-		"punctuation":           map[string]any{"color": p.FGMuted},
+		"punctuation":           map[string]any{"color": p.FGPunctuation},
 		"selector":              map[string]any{"color": p.FGContrast, "font_weight": 700},
 		"string":                map[string]any{"color": accent},
 		"string.escape":         map[string]any{"color": accent},
@@ -52,7 +52,7 @@ func defaultSyntax(p palette.Palette, accent string) map[string]any {
 		"type.class.definition": map[string]any{"color": p.FG},
 		"type.unit":             map[string]any{"color": accent},
 		"variable":              map[string]any{"color": p.FG},
-		"variable.special":      map[string]any{"color": p.FGMuted},
+		"variable.special":      map[string]any{"color": p.FGPunctuation},
 	})
 	return syntax
 }

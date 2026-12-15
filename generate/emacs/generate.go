@@ -37,9 +37,11 @@ const (
 	fgFaint        color = "fg-faint"
 	fgMuted        color = "fg-muted"
 	fgPunctuation  color = "fg-punctuation"
+	fgStrong       color = "fg-strong"
 	green          color = "green"
 	inlayHint      color = "inlay-hint"
 	inlayText      color = "inlay-hint-text"
+	literalColor   color = "literal"
 	magenta        color = "magenta"
 	markBlue       color = "mark-blue"
 	markCyan       color = "mark-cyan"
@@ -113,10 +115,10 @@ func defaultSyntax() map[string]style {
 		boldItalicGray   = syntaxStyle(fgMuted, bold, italic)
 		italicGray       = syntaxStyle(fgMuted, italic)
 		text             = syntaxStyle(fg)
-		boldText         = syntaxStyle(fgContrast, bold)
+		boldText         = syntaxStyle(fgStrong, bold)
 		italicText       = syntaxStyle(fgContrast, italic)
-		underlineText    = syntaxStyle(fgContrast, underline)
-		literal          = syntaxStyle(accent)
+		underlineText    = syntaxStyle(fgStrong, underline)
+		literal          = syntaxStyle(literalColor)
 		underlineLiteral = syntaxStyle(accent, underline)
 	)
 	return map[string]style{
@@ -532,8 +534,8 @@ func buildUI() map[string]style {
 }
 
 // Emacs has no alpha channel, so translucent colors are blended with the
-// background.
-func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]string, error) {
+// background. An empty accentName gives the colors of the plain theme.
+func buildPalette(mode string, p palette.Palette, accentName string) (map[color]string, error) {
 	colors := map[color]string{
 		bg:            p.BG,
 		bgLine:        p.BGLine,
@@ -580,9 +582,15 @@ func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]s
 		{reference, p.BGSelection, 0x80},
 		{search, p.BGSelection, 0xbf},
 	}
-	if accentHex != "" {
+	if accentName != "" {
+		accentHex, err := p.Color(accentName)
+		if err != nil {
+			return nil, fmt.Errorf("resolving accent: %w", err)
+		}
 		colors[accent] = accentHex
 		colors[fgPunctuation] = p.FGPunctuation
+		colors[fgStrong] = p.FGStrong
+		colors[literalColor] = p.Literal[accentName]
 		mixes = append(mixes, mix{selection, accentHex, 0x4d})
 	}
 
@@ -764,11 +772,6 @@ func Generate(cfg *palette.Config, outputDir string) error {
 		}
 
 		for _, v := range cfg.Variants {
-			accentHex, err := p.Color(v.Color)
-			if err != nil {
-				return fmt.Errorf("resolving accent for variant %q: %w", v.Name, err)
-			}
-
 			variant := theme{
 				name:   "monochromator-" + mode,
 				title:  "Monochromator " + modeLabel,
@@ -781,7 +784,7 @@ func Generate(cfg *palette.Config, outputDir string) error {
 				variant.family += "-" + v.Name
 			}
 
-			variant.colors, err = buildPalette(mode, p, accentHex)
+			variant.colors, err = buildPalette(mode, p, v.Color)
 			if err != nil {
 				return fmt.Errorf("building %s palette: %w", variant.name, err)
 			}

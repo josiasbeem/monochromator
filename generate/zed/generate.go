@@ -22,7 +22,7 @@ func defaultSyntax(p palette.Palette, accentName string) map[string]any {
 	literal := p.Literal[accentName]
 	syntax := plainSyntax(p)
 	// Zed themes can't underline text, so types get the keyword color
-	// (without bold) and escapes get the plain literal color.
+	// without bold.
 	maps.Copy(syntax, map[string]any{
 		"attribute":             map[string]any{"color": p.FGPunctuation},
 		"boolean":               map[string]any{"color": literal},
@@ -43,7 +43,7 @@ func defaultSyntax(p palette.Palette, accentName string) map[string]any {
 		"punctuation":           map[string]any{"color": p.FGPunctuation},
 		"selector":              map[string]any{"color": p.FGStrong, "font_weight": 700},
 		"string":                map[string]any{"color": literal},
-		"string.escape":         map[string]any{"color": literal},
+		"string.escape":         map[string]any{"color": p.Placeholder[accentName], "font_weight": 700},
 		"string.special":        map[string]any{"color": literal},
 		"string.special.symbol": map[string]any{"color": p.FG},
 		"tag":                   map[string]any{"color": p.FGStrong, "font_weight": 700},

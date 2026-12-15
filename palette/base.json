@@ -45,7 +45,7 @@
     "bg_line": "#f0f0f2",
     "fg": "#303035",
     "fg_contrast": "#000000",
-    "fg_strong": "#000000",
+    "fg_strong": "#18181b",
     "fg_muted": "#76767d",
     "fg_punctuation": "#616168",
     "border": "#a1a2a8",

@@ -1,11 +1,11 @@
-"attribute" = { fg = "fg_muted" }
+"attribute" = { fg = "fg_punctuation" }
 "comment" = { fg = "fg_muted", modifiers = ["italic"] }
 "comment.unused" = { fg = "fg" }
 "constant" = { fg = "fg" }
-"constant.builtin" = { fg = "accent" }
-"constant.character" = { fg = "accent" }
-"constant.character.escape" = { fg = "accent", underline = { style = "line" } }
-"constant.numeric" = { fg = "accent" }
+"constant.builtin" = { fg = "literal" }
+"constant.character" = { fg = "literal" }
+"constant.character.escape" = { fg = "placeholder", modifiers = ["bold"] }
+"constant.numeric" = { fg = "literal" }
 "constructor" = { fg = "fg_contrast", modifiers = ["italic"] }
 "diagnostic.deprecated" = { modifiers = ["crossed_out"] }
 "diagnostic.error" = { underline = { color = "red", style = "curl" } }
@@ -20,27 +20,27 @@
 "function" = { fg = "fg_contrast", modifiers = ["italic"] }
 "hint" = { fg = "fg_muted" }
 "info" = { fg = "blue" }
-"keyword" = { fg = "fg_contrast", modifiers = ["bold"] }
-"keyword.operator" = { fg = "fg_muted" }
-"keyword.storage.modifier.ref" = { fg = "fg_muted" }
-"label" = { fg = "fg_contrast", modifiers = ["bold"] }
-"markup.bold" = { fg = "fg_contrast", modifiers = ["bold"] }
-"markup.heading" = { fg = "fg_contrast", modifiers = ["bold"] }
-"markup.heading.marker" = { fg = "fg_muted" }
+"keyword" = { fg = "fg_strong", modifiers = ["bold"] }
+"keyword.operator" = { fg = "fg_punctuation" }
+"keyword.storage.modifier.ref" = { fg = "fg_punctuation" }
+"label" = { fg = "fg_strong", modifiers = ["bold"] }
+"markup.bold" = { fg = "fg_strong", modifiers = ["bold"] }
+"markup.heading" = { fg = "fg_strong", modifiers = ["bold"] }
+"markup.heading.marker" = { fg = "fg_punctuation" }
 "markup.italic" = { fg = "fg", modifiers = ["italic"] }
 "markup.link.url" = { underline = { style = "line" } }
-"markup.list" = { fg = "fg_muted" }
+"markup.list" = { fg = "fg_punctuation" }
 "markup.quote" = { fg = "fg_muted", modifiers = ["italic"] }
-"markup.raw" = { fg = "accent" }
+"markup.raw" = { fg = "literal" }
 "markup.raw.block" = { fg = "fg" }
 "markup.strikethrough" = { modifiers = ["crossed_out"] }
 "namespace" = { fg = "fg" }
-"operator" = { fg = "fg_muted" }
-"punctuation" = { fg = "fg_muted" }
-"string" = { fg = "accent" }
+"operator" = { fg = "fg_punctuation" }
+"punctuation" = { fg = "fg_punctuation" }
+"string" = { fg = "literal" }
 "string.special.symbol" = { fg = "fg" }
-"tag" = { fg = "fg_contrast", modifiers = ["bold"] }
-"type" = { fg = "fg_contrast", underline = { style = "line" } }
+"tag" = { fg = "fg_strong", modifiers = ["bold"] }
+"type" = { fg = "fg_strong", underline = { style = "line" } }
 "ui.background" = { fg = "border", bg = "bg" }
 "ui.bufferline" = { fg = "fg_muted", bg = "bg_secondary" }
 "ui.bufferline.active" = { fg = "fg", bg = "bg" }
@@ -70,7 +70,7 @@
 "ui.virtual.ruler" = { bg = "bg_secondary" }
 "ui.window" = { fg = "border" }
 "variable" = { fg = "fg" }
-"variable.builtin" = { fg = "fg_muted" }
+"variable.builtin" = { fg = "fg_punctuation" }
 "warning" = { fg = "orange" }
 
 [palette]
@@ -85,9 +85,13 @@ fg = "#303035"
 fg_contrast = "#000000"
 fg_faint = "#d4d4d6"
 fg_muted = "#76767d"
+fg_punctuation = "#616168"
+fg_strong = "#18181b"
 green = "#006032"
 inlay_hint = "#e2e2e5"
 inlay_hint_text = "#5d5d61"
+literal = "#8714a9"
 orange = "#8d3800"
+placeholder = "#8714a9"
 red = "#aa0012"
 selection = "#dbb8e5"

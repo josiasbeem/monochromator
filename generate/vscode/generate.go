@@ -625,6 +625,8 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"minimap.selectionHighlight":                          p.BGSelection,
 		"minimap.selectionOccurrenceHighlight":                p.BGSelection,
 		"minimap.warningHighlight":                            p.Orange,
+		"modernActivityBarItem.activeBackground":              p.BGSelection, // Not modernTab.activeBackground, it also colors the active editor tab.
+		"modernSash.gripForeground":                           p.Border,
 		"multiDiffEditor.border":                              p.Border,
 		"multiDiffEditor.headerBackground":                    p.BGSecondary,
 		"notebook.cellBorderColor":                            p.BGSelection + "80", // If not set, VS Code uses list.inactiveSelectionBackground.
@@ -683,6 +685,8 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"statusBarItem.remoteForeground":                      p.FG,
 		"statusBarItem.warningBackground":                     p.Orange,
 		"statusBarItem.warningForeground":                     palette.Pick(mode, p.BG, "#ffffff"),
+		"surface.background":                                  p.BGSecondary,
+		"surface.border":                                      p.BGSecondary, // Transparent would show a dark edge around the tab bar.
 		"symbolIcon.arrayForeground":                          p.FGMuted,
 		"symbolIcon.booleanForeground":                        p.FGMuted,
 		"symbolIcon.classForeground":                          p.FGMuted,

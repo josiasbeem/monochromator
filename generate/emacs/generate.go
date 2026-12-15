@@ -36,6 +36,7 @@ const (
 	fgContrast     color = "fg-contrast"
 	fgFaint        color = "fg-faint"
 	fgMuted        color = "fg-muted"
+	fgPunctuation  color = "fg-punctuation"
 	green          color = "green"
 	inlayHint      color = "inlay-hint"
 	inlayText      color = "inlay-hint-text"
@@ -108,7 +109,7 @@ func plainSyntax() map[string]style {
 
 func defaultSyntax() map[string]style {
 	var (
-		gray             = syntaxStyle(fgMuted)
+		gray             = syntaxStyle(fgPunctuation)
 		boldItalicGray   = syntaxStyle(fgMuted, bold, italic)
 		italicGray       = syntaxStyle(fgMuted, italic)
 		text             = syntaxStyle(fg)
@@ -177,7 +178,7 @@ func defaultSyntax() map[string]style {
 		"org-code":                            literal,
 		"org-document-info":                   text,
 		"org-document-title":                  boldText,
-		"org-done":                            syntaxStyle(fgMuted, bold),
+		"org-done":                            syntaxStyle(fgPunctuation, bold),
 		"org-drawer":                          gray,
 		"org-ellipsis":                        gray,
 		"org-formula":                         gray,
@@ -581,6 +582,7 @@ func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]s
 	}
 	if accentHex != "" {
 		colors[accent] = accentHex
+		colors[fgPunctuation] = p.FGPunctuation
 		mixes = append(mixes, mix{selection, accentHex, 0x4d})
 	}
 

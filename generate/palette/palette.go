@@ -35,7 +35,8 @@ type Palette struct {
 	FGStrong      string `json:"fg_strong"`
 
 	// Keyed by accent color name, such as "cyan".
-	Literal map[string]string `json:"literal"`
+	Literal     map[string]string `json:"literal"`
+	Placeholder map[string]string `json:"placeholder"`
 }
 
 // Variant is one accent-color variant of the theme.
@@ -115,6 +116,9 @@ func (c *Config) Validate() error {
 		for _, mode := range []string{"dark", "light"} {
 			if _, err := ParseHex(c.Palettes[mode].Literal[v.Color]); err != nil {
 				return fmt.Errorf("%q palette: literal.%s: %w", mode, v.Color, err)
+			}
+			if _, err := ParseHex(c.Palettes[mode].Placeholder[v.Color]); err != nil {
+				return fmt.Errorf("%q palette: placeholder.%s: %w", mode, v.Color, err)
 			}
 		}
 	}

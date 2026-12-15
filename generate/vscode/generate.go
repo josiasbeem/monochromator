@@ -412,7 +412,7 @@ var scopeLiterals = []string{
 	"string",
 }
 
-var scopeUnderlineLiterals = []string{
+var scopeBoldLiterals = []string{
 	"constant.character.escape",
 	"constant.character.format.placeholder",
 	"constant.other.placeholder",
@@ -772,8 +772,9 @@ func buildPlainTheme(mode string, p palette.Palette) map[string]any {
 }
 
 type accentSet struct {
-	UI      string
-	Literal string
+	UI          string
+	Literal     string
+	Placeholder string
 }
 
 func buildDefaultTheme(mode string, p palette.Palette, accent accentSet) map[string]any {
@@ -808,7 +809,7 @@ func buildDefaultTheme(mode string, p palette.Palette, accent accentSet) map[str
 			tokenRule(scopeItalicText, p.FGContrast, "italic"),
 			tokenRule(scopeUnderlineText, p.FGStrong, "underline"),
 			tokenRule(scopeLiterals, accent.Literal, "normal"),
-			tokenRule(scopeUnderlineLiterals, accent.Literal, "underline"),
+			tokenRule(scopeBoldLiterals, accent.Placeholder, "bold"),
 			// Diff lines use green and red to show what changed, like the
 			// editor's diff colors. The selectors end in ".diff" because
 			// the log and git-commit grammars also use markup.inserted and
@@ -841,7 +842,7 @@ func buildVariantTheme(mode, variantName string, accent accentSet) map[string]an
 		"name":    "Monochromator " + modeLabel + " " + label,
 		"tokenColors": []any{
 			tokenRule(scopeLiterals, accent.Literal, "normal"),
-			tokenRule(scopeUnderlineLiterals, accent.Literal, "underline"),
+			tokenRule(scopeBoldLiterals, accent.Placeholder, "bold"),
 		},
 	}
 }
@@ -875,7 +876,7 @@ func Generate(cfg *palette.Config, outputDir string) error {
 			if err != nil {
 				return fmt.Errorf("resolving accent for variant %q: %w", v.Name, err)
 			}
-			accent := accentSet{UI: ui, Literal: p.Literal[v.Color]}
+			accent := accentSet{UI: ui, Literal: p.Literal[v.Color], Placeholder: p.Placeholder[v.Color]}
 
 			var theme map[string]any
 			if v.Name == "default" {

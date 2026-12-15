@@ -26,6 +26,15 @@
       "cyan": "#57eff9",
       "blue": "#46b1fa",
       "magenta": "#d671fb"
+    },
+    "placeholder": {
+      "red": "#f15b58",
+      "orange": "#efab5c",
+      "yellow": "#ede669",
+      "green": "#50d385",
+      "cyan": "#49e4ee",
+      "blue": "#3aa7ef",
+      "magenta": "#cb67f0"
     }
   },
   "light": {
@@ -48,6 +57,15 @@
     "blue": "#0745cb",
     "magenta": "#8714a9",
     "literal": {
+      "red": "#aa0012",
+      "orange": "#8d3800",
+      "yellow": "#635100",
+      "green": "#006032",
+      "cyan": "#005b6e",
+      "blue": "#0745cb",
+      "magenta": "#8714a9"
+    },
+    "placeholder": {
       "red": "#aa0012",
       "orange": "#8d3800",
       "yellow": "#635100",

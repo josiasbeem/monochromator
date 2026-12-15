@@ -33,6 +33,7 @@ const (
 	fgContrast     color = "fg_contrast"
 	fgFaint        color = "fg_faint"
 	fgMuted        color = "fg_muted"
+	fgPunctuation  color = "fg_punctuation"
 	fold           color = "fold"
 	green          color = "green"
 	inlayHint      color = "inlay_hint"
@@ -151,13 +152,12 @@ func plainSyntax() map[string]style {
 	return syntax
 }
 
-// The names match the scope lists of the VS Code generator:
-// Gray = FGMuted, Text = FG or FGContrast, Literal = the accent color.
+// The names match the scope lists of the VS Code generator.
 // Groups without a dot, like "Statement", are the Vim syntax groups,
 // which Neovim uses for languages without a tree-sitter parser.
 func defaultSyntax() map[string]style {
 	var (
-		gray             = syntaxStyle(fgMuted)
+		gray             = syntaxStyle(fgPunctuation)
 		boldItalicGray   = syntaxStyle(fgMuted, bold, italic)
 		italicGray       = syntaxStyle(fgMuted, italic)
 		text             = syntaxStyle(fg)
@@ -507,6 +507,7 @@ func buildPalette(mode string, p palette.Palette, accentHex string) (map[color]s
 	}
 	if accentHex != "" {
 		colors[accent] = accentHex
+		colors[fgPunctuation] = p.FGPunctuation
 		mixes = append(mixes, mix{referenceWrite, accentHex, 0x40}, mix{selection, accentHex, 0x4d})
 	}
 

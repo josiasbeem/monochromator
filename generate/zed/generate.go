@@ -108,6 +108,7 @@ func buildStyle(mode string, p palette.Palette, syntax map[string]any, accent, h
 		"error":                                        p.Red,
 		"hidden":                                       p.FGMuted,
 		"hint":                                         p.FGMuted,
+		"hint.background":                              p.BGSelection + "66",
 		"icon":                                         p.FG,
 		"icon.accent":                                  p.FG,
 		"icon.disabled":                                p.FGMuted,

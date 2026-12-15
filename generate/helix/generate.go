@@ -34,6 +34,7 @@ const (
 	inlayText     color = "inlay_hint_text"
 	literal       color = "literal"
 	orange        color = "orange"
+	placeholder   color = "placeholder"
 	red           color = "red"
 	selection     color = "selection"
 )
@@ -79,7 +80,7 @@ func defaultSyntax() map[string]style {
 		"constant":                  {fg: fg},
 		"constant.builtin":          {fg: literal},
 		"constant.character":        {fg: literal},
-		"constant.character.escape": {fg: literal, underline: line},
+		"constant.character.escape": {fg: placeholder, modifiers: []modifier{bold}},
 		"constant.numeric":          {fg: literal},
 		"constructor":               {fg: fgContrast, modifiers: []modifier{italic}},
 		"function":                  {fg: fgContrast, modifiers: []modifier{italic}},
@@ -214,6 +215,7 @@ func buildPalette(p palette.Palette, accentName string) (map[color]string, error
 		colors[fgPunctuation] = p.FGPunctuation
 		colors[fgStrong] = p.FGStrong
 		colors[literal] = p.Literal[accentName]
+		colors[placeholder] = p.Placeholder[accentName]
 		colors[selection] = selectionHex
 	}
 

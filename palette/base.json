@@ -1,10 +1,10 @@
 {
   "dark": {
-    "bg": "#08080a",
+    "bg": "#0e0e11",
     "bg_secondary": "#202024",
     "bg_selection": "#393940",
     "bg_elevated": "#505058",
-    "bg_line": "#161619",
+    "bg_line": "#1a1a1e",
     "fg": "#cbccd0",
     "fg_contrast": "#ffffff",
     "fg_muted": "#808087",

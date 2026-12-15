@@ -18,39 +18,40 @@ func plainSyntax(p palette.Palette) map[string]any {
 	}
 }
 
-func defaultSyntax(p palette.Palette, accent string) map[string]any {
+func defaultSyntax(p palette.Palette, accentName string) map[string]any {
+	literal := p.Literal[accentName]
 	syntax := plainSyntax(p)
-	// Zed themes can't underline text, so types get the contrast color
-	// (without bold) and escapes get the plain accent color.
+	// Zed themes can't underline text, so types get the keyword color
+	// (without bold) and escapes get the plain literal color.
 	maps.Copy(syntax, map[string]any{
 		"attribute":             map[string]any{"color": p.FGPunctuation},
-		"boolean":               map[string]any{"color": accent},
+		"boolean":               map[string]any{"color": literal},
 		"constant":              map[string]any{"color": p.FG},
-		"constant.builtin":      map[string]any{"color": accent},
+		"constant.builtin":      map[string]any{"color": literal},
 		"constructor":           map[string]any{"color": p.FGContrast, "font_style": "italic"},
 		"emphasis":              map[string]any{"color": p.FG, "font_style": "italic"},
-		"emphasis.strong":       map[string]any{"color": p.FGContrast, "font_weight": 700},
+		"emphasis.strong":       map[string]any{"color": p.FGStrong, "font_weight": 700},
 		"function":              map[string]any{"color": p.FGContrast, "font_style": "italic"},
 		"function.decorator":    map[string]any{"color": p.FGPunctuation},
-		"keyword":               map[string]any{"color": p.FGContrast, "font_weight": 700},
+		"keyword":               map[string]any{"color": p.FGStrong, "font_weight": 700},
 		"keyword.jsdoc":         map[string]any{"color": p.FGMuted, "font_style": "italic", "font_weight": 700},
 		"keyword.operator":      map[string]any{"color": p.FGPunctuation},
-		"lifetime":              map[string]any{"color": p.FGContrast},
-		"number":                map[string]any{"color": accent},
+		"lifetime":              map[string]any{"color": p.FGStrong},
+		"number":                map[string]any{"color": literal},
 		"operator":              map[string]any{"color": p.FGPunctuation},
 		"property":              map[string]any{"color": p.FG},
 		"punctuation":           map[string]any{"color": p.FGPunctuation},
-		"selector":              map[string]any{"color": p.FGContrast, "font_weight": 700},
-		"string":                map[string]any{"color": accent},
-		"string.escape":         map[string]any{"color": accent},
-		"string.special":        map[string]any{"color": accent},
+		"selector":              map[string]any{"color": p.FGStrong, "font_weight": 700},
+		"string":                map[string]any{"color": literal},
+		"string.escape":         map[string]any{"color": literal},
+		"string.special":        map[string]any{"color": literal},
 		"string.special.symbol": map[string]any{"color": p.FG},
-		"tag":                   map[string]any{"color": p.FGContrast, "font_weight": 700},
-		"text.literal":          map[string]any{"color": accent},
-		"title":                 map[string]any{"color": p.FGContrast, "font_weight": 700},
-		"type":                  map[string]any{"color": p.FGContrast},
+		"tag":                   map[string]any{"color": p.FGStrong, "font_weight": 700},
+		"text.literal":          map[string]any{"color": literal},
+		"title":                 map[string]any{"color": p.FGStrong, "font_weight": 700},
+		"type":                  map[string]any{"color": p.FGStrong},
 		"type.class.definition": map[string]any{"color": p.FG},
-		"type.unit":             map[string]any{"color": accent},
+		"type.unit":             map[string]any{"color": literal},
 		"variable":              map[string]any{"color": p.FG},
 		"variable.special":      map[string]any{"color": p.FGPunctuation},
 	})
@@ -245,7 +246,7 @@ func Generate(cfg *palette.Config, outputDir string) error {
 				buildTheme(
 					themeName,
 					mode,
-					buildStyle(mode, p, defaultSyntax(p, accent), accent),
+					buildStyle(mode, p, defaultSyntax(p, v.Color), accent),
 				),
 			)); err != nil {
 				return fmt.Errorf("writing %s-%s.json: %w", mode, v.Name, err)

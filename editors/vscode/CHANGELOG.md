@@ -4,6 +4,26 @@ All notable changes to the Monochromator extension for VS Code are documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.0] - 2026-12-15
+
+### Changed
+
+- Lighter background and cursor line in the dark themes
+- Softer literals in the dark themes
+- Softer keywords and types, no longer pure white or pure black
+- Punctuation, operators, and brackets now have more contrast than comments
+- Escapes and placeholders are now bold instead of underlined
+- Quieter inlay hints and indent guides in the dark themes
+- Keyboard shortcuts now show as filled keys instead of outlined boxes
+- Notification icons are now red for errors, orange for warnings, and blue for info
+- The Git graph now uses the theme colors
+
+### Fixed
+
+- In the modern VS Code layout, the islands had lines around them, and the active icon in the activity bar looked like a hovered one
+- In the Explorer and other lists, the row under the mouse looked the same as the selected one while you worked in the editor
+- In the dark themes, the text of the main button in dialogs, such as "Save", had too little contrast
+
 ## [0.38.1] - 2026-12-02
 
 ### Fixed
@@ -788,6 +808,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Monochromator Dark
 - Monochromator Light
 
+[0.39.0]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.38.1...vscode/v0.39.0
 [0.38.1]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.38.0...vscode/v0.38.1
 [0.38.0]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.37.0...vscode/v0.38.0
 [0.37.0]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.36.2...vscode/v0.37.0

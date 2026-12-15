@@ -595,6 +595,7 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"inputValidation.infoBorder":                          p.Border,
 		"inputValidation.warningBackground":                   p.BGSecondary,
 		"inputValidation.warningBorder":                       p.Orange,
+		"interactive.inactiveCodeBorder":                      p.BGSelection + "80",
 		"keybindingLabel.background":                          p.BG,
 		"keybindingLabel.border":                              p.FGMuted,
 		"keybindingLabel.bottomBorder":                        p.FGMuted,
@@ -606,7 +607,7 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"list.focusBackground":                                p.BGSelection,
 		"list.highlightForeground":                            p.FG,
 		"list.hoverBackground":                                p.BGSelection + "80",
-		"list.inactiveSelectionBackground":                    p.BGSelection + "80",
+		"list.inactiveSelectionBackground":                    p.BGSelection + "bf",
 		"list.warningForeground":                              p.Orange,
 		"menu.background":                                     p.BGSecondary,
 		"menu.border":                                         p.Border,
@@ -626,7 +627,9 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"minimap.warningHighlight":                            p.Orange,
 		"multiDiffEditor.border":                              p.Border,
 		"multiDiffEditor.headerBackground":                    p.BGSecondary,
-		"notebook.focusedCellBorder":                          p.FGMuted, // If not set, VS Code uses the transparent focusBorder.
+		"notebook.cellBorderColor":                            p.BGSelection + "80", // If not set, VS Code uses list.inactiveSelectionBackground.
+		"notebook.focusedCellBorder":                          p.FGMuted,            // If not set, VS Code uses the transparent focusBorder.
+		"notebook.selectedCellBackground":                     p.BGSelection + "80",
 		"notifications.background":                            p.BGSecondary,
 		"notifications.foreground":                            p.FG,
 		"notificationsErrorIcon.foreground":                   p.FG,

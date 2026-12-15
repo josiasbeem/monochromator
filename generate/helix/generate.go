@@ -28,9 +28,11 @@ const (
 	fgContrast    color = "fg_contrast"
 	fgMuted       color = "fg_muted"
 	fgPunctuation color = "fg_punctuation"
+	fgStrong      color = "fg_strong"
 	green         color = "green"
 	inlayHint     color = "inlay_hint"
 	inlayText     color = "inlay_hint_text"
+	literal       color = "literal"
 	orange        color = "orange"
 	red           color = "red"
 	selection     color = "selection"
@@ -75,36 +77,36 @@ func defaultSyntax() map[string]style {
 	maps.Copy(syntax, map[string]style{
 		"attribute":                 {fg: fgPunctuation},
 		"constant":                  {fg: fg},
-		"constant.builtin":          {fg: accent},
-		"constant.character":        {fg: accent},
-		"constant.character.escape": {fg: accent, underline: line},
-		"constant.numeric":          {fg: accent},
+		"constant.builtin":          {fg: literal},
+		"constant.character":        {fg: literal},
+		"constant.character.escape": {fg: literal, underline: line},
+		"constant.numeric":          {fg: literal},
 		"constructor":               {fg: fgContrast, modifiers: []modifier{italic}},
 		"function":                  {fg: fgContrast, modifiers: []modifier{italic}},
-		"keyword":                   {fg: fgContrast, modifiers: []modifier{bold}},
+		"keyword":                   {fg: fgStrong, modifiers: []modifier{bold}},
 		"keyword.operator":          {fg: fgPunctuation},
 		// Rust gives the "&" in reference types this scope. It's an operator,
 		// so it isn't bold.
 		"keyword.storage.modifier.ref": {fg: fgPunctuation},
-		"label":                        {fg: fgContrast, modifiers: []modifier{bold}},
-		"markup.bold":                  {fg: fgContrast, modifiers: []modifier{bold}},
-		"markup.heading":               {fg: fgContrast, modifiers: []modifier{bold}},
+		"label":                        {fg: fgStrong, modifiers: []modifier{bold}},
+		"markup.bold":                  {fg: fgStrong, modifiers: []modifier{bold}},
+		"markup.heading":               {fg: fgStrong, modifiers: []modifier{bold}},
 		"markup.heading.marker":        {fg: fgPunctuation},
 		"markup.italic":                {fg: fg, modifiers: []modifier{italic}},
 		"markup.link.url":              {underline: line},
 		"markup.list":                  {fg: fgPunctuation},
 		"markup.quote":                 {fg: fgMuted, modifiers: []modifier{italic}},
-		"markup.raw":                   {fg: accent},
+		"markup.raw":                   {fg: literal},
 		// Code blocks contain other languages, so their base is the text color.
 		"markup.raw.block":      {fg: fg},
 		"markup.strikethrough":  {modifiers: []modifier{crossedOut}},
 		"namespace":             {fg: fg},
 		"operator":              {fg: fgPunctuation},
 		"punctuation":           {fg: fgPunctuation},
-		"string":                {fg: accent},
+		"string":                {fg: literal},
 		"string.special.symbol": {fg: fg},
-		"tag":                   {fg: fgContrast, modifiers: []modifier{bold}},
-		"type":                  {fg: fgContrast, underline: line},
+		"tag":                   {fg: fgStrong, modifiers: []modifier{bold}},
+		"type":                  {fg: fgStrong, underline: line},
 		"variable":              {fg: fg},
 		"variable.builtin":      {fg: fgPunctuation},
 	})
@@ -161,8 +163,9 @@ func buildUI(jumpLabel color) map[string]style {
 }
 
 // Helix has no alpha channel, so the generator blends the transparent
-// VS Code colors with the background. 0x4d is about 30%.
-func buildPalette(p palette.Palette, accentHex string) (map[color]string, error) {
+// VS Code colors with the background. 0x4d is about 30%. An empty
+// accentName gives the colors of the plain theme.
+func buildPalette(p palette.Palette, accentName string) (map[color]string, error) {
 	colors := map[color]string{
 		bg:          p.BG,
 		bgLine:      p.BGLine,
@@ -198,13 +201,19 @@ func buildPalette(p palette.Palette, accentHex string) (map[color]string, error)
 	}
 	colors[inlayText] = inlayTextHex
 
-	if accentHex != "" {
+	if accentName != "" {
+		accentHex, err := p.Color(accentName)
+		if err != nil {
+			return nil, fmt.Errorf("resolving accent: %w", err)
+		}
 		selectionHex, err := blend(accentHex, p.BG, 0x4d)
 		if err != nil {
 			return nil, fmt.Errorf("mixing selection color: %w", err)
 		}
 		colors[accent] = accentHex
 		colors[fgPunctuation] = p.FGPunctuation
+		colors[fgStrong] = p.FGStrong
+		colors[literal] = p.Literal[accentName]
 		colors[selection] = selectionHex
 	}
 
@@ -322,17 +331,12 @@ func Generate(cfg *palette.Config, outputDir string) error {
 		}
 
 		for _, v := range cfg.Variants {
-			accentHex, err := p.Color(v.Color)
-			if err != nil {
-				return fmt.Errorf("resolving accent for variant %q: %w", v.Name, err)
-			}
-
 			fileName := "monochromator-" + mode
 			if v.Name != "default" {
 				fileName += "-" + v.Name
 			}
 
-			colors, err := buildPalette(p, accentHex)
+			colors, err := buildPalette(p, v.Color)
 			if err != nil {
 				return fmt.Errorf("building %s palette: %w", fileName, err)
 			}

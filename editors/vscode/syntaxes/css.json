@@ -1,0 +1,18 @@
+{
+	"scopeName": "monochromator.injection.css",
+	"injectionSelector": "source.css - (source.css.less | source.css.scss | comment | string | entity)",
+	"patterns": [
+		{
+			"match": "(?<![\\w.:-])[a-zA-Z][\\w-]*(?=\\()",
+			"name": "meta.constructor.monochromator"
+		},
+		{
+			"match": "(?<=[\\s(,])\\d+(?:\\.\\d+)?(?:%|[a-z]+\\b)?",
+			"name": "meta.literal.monochromator"
+		},
+		{
+			"match": "[(),/:<>=+~]",
+			"name": "meta.punctuation.monochromator"
+		}
+	]
+}

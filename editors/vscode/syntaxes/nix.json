@@ -1,0 +1,10 @@
+{
+	"scopeName": "monochromator.injection.nix",
+	"injectionSelector": "L:source.nix - (comment | string)",
+	"patterns": [
+		{
+			"match": "(?<=\\s)or(?=\\s)",
+			"name": "meta.keyword.monochromator keyword.operator.nix"
+		}
+	]
+}

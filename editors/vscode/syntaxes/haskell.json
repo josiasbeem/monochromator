@@ -1,0 +1,10 @@
+{
+	"scopeName": "monochromator.injection.haskell",
+	"injectionSelector": "L:source.haskell - (comment | string)",
+	"patterns": [
+		{
+			"match": "\\b(?<!')(?:True|False)\\b(?![.'\\w])",
+			"name": "meta.literal.monochromator constant.other.haskell"
+		}
+	]
+}

@@ -3,7 +3,7 @@
 	"injectionSelector": "source.cpp - (comment | string)",
 	"patterns": [
 		{
-			"match": "[{}]",
+			"match": "[(){}\\[\\],]|::",
 			"name": "meta.punctuation.monochromator"
 		}
 	]

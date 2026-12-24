@@ -1,0 +1,20 @@
+{
+	"scopeName": "monochromator.injection.sql-name",
+	"injectionSelector": "L:source.sql - (comment | string)",
+	"patterns": [
+		{
+			"match": "(?<![\\w.])([A-Za-z_]\\w*?)(\\.)(\\w+)",
+			"captures": {
+				"1": {
+					"name": "constant.other.database-name.sql"
+				},
+				"2": {
+					"name": "meta.punctuation.monochromator"
+				},
+				"3": {
+					"name": "constant.other.table-name.sql"
+				}
+			}
+		}
+	]
+}

@@ -47,6 +47,53 @@
 			]
 		},
 		{
+			"begin": "(#)(!)(\\[)",
+			"end": "\\]",
+			"name": "meta.attribute.rust",
+			"beginCaptures": {
+				"1": {
+					"name": "punctuation.definition.attribute.rust"
+				},
+				"2": {
+					"name": "meta.punctuation.monochromator"
+				},
+				"3": {
+					"name": "punctuation.brackets.attribute.rust"
+				}
+			},
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.brackets.attribute.rust"
+				}
+			},
+			"patterns": [
+				{
+					"include": "source.rust#block-comments"
+				},
+				{
+					"include": "source.rust#comments"
+				},
+				{
+					"include": "source.rust#keywords"
+				},
+				{
+					"include": "source.rust#lifetimes"
+				},
+				{
+					"include": "source.rust#punctuation"
+				},
+				{
+					"include": "source.rust#strings"
+				},
+				{
+					"include": "source.rust#gtypes"
+				},
+				{
+					"include": "source.rust#types"
+				}
+			]
+		},
+		{
 			"match": "\\bSelf\\b",
 			"name": "meta.type.monochromator variable.language.self.rust"
 		},

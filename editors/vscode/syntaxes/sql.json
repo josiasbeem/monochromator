@@ -1,0 +1,14 @@
+{
+	"scopeName": "monochromator.injection.sql",
+	"injectionSelector": "source.sql - (comment | string)",
+	"patterns": [
+		{
+			"match": "(?<=\\d)\\.(?=\\d)|\\b(?i:true|false)\\b",
+			"name": "meta.literal.monochromator"
+		},
+		{
+			"match": "[()\\[\\],;%~]|::|(?<!\\.)\\.(?![.\\d])",
+			"name": "meta.punctuation.monochromator"
+		}
+	]
+}

@@ -3,7 +3,7 @@
 	"injectionSelector": "source.swift - (comment | string)",
 	"patterns": [
 		{
-			"match": "[.,]",
+			"match": "[.,\\[\\]]",
 			"name": "meta.punctuation.monochromator"
 		}
 	]

@@ -1,0 +1,10 @@
+{
+	"scopeName": "monochromator.injection.perl",
+	"injectionSelector": "source.perl - (source.perl.6 | comment | string)",
+	"patterns": [
+		{
+			"match": "\\b(?:v\\d[\\d.]*|0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)\\b",
+			"name": "meta.literal.monochromator"
+		}
+	]
+}

@@ -1,0 +1,14 @@
+{
+	"scopeName": "monochromator.injection.qml",
+	"injectionSelector": "source.qml - (comment | string)",
+	"patterns": [
+		{
+			"match": "\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'",
+			"name": "meta.literal.monochromator"
+		},
+		{
+			"match": "\\b\\d+(?:\\.\\d+)?\\b",
+			"name": "meta.literal.monochromator"
+		}
+	]
+}

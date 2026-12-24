@@ -395,6 +395,12 @@ var scopeBoldText = []string{
 	"variable.other.unknown.typename.cpp",
 }
 
+var scopeBoldItalicText = []string{
+	"markup.bold markup.italic",
+	"markup.heading markup.italic",
+	"markup.italic markup.bold",
+}
+
 var scopeItalicText = []string{
 	"entity.name.function",
 	"entity.name.type.option.rust",
@@ -904,6 +910,7 @@ func buildDefaultTheme(mode string, p palette.Palette, accent accentSet) map[str
 			tokenRule(scopeItalicGray, p.FGMuted, "italic"),
 			tokenRule(scopeText, p.FG, "normal"),
 			tokenRule(scopeBoldText, p.FGStrong, "bold"),
+			tokenRule(scopeBoldItalicText, p.FGStrong, "bold italic"),
 			tokenRule(scopeItalicText, p.FGContrast, "italic"),
 			tokenRule(scopeUnderlineText, p.FGStrong, "underline"),
 			tokenRule(scopeLiterals, accent.Literal, "normal"),

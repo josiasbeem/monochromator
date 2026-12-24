@@ -612,7 +612,7 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"editor.lineHighlightBackground":                      p.BGLine,
 		"editor.rangeHighlightBackground":                     p.BGSelection + "80",
 		"editor.selectionBackground":                          p.BGSelection,
-		"editor.selectionHighlightBackground":                 p.BGSelection,
+		"editor.selectionHighlightBackground":                 palette.Pick(mode, p.Border+"a8", p.Border+"67"), // Opaque would hide the diff colors.
 		"editor.stackFrameHighlightBackground":                p.Yellow + "33",
 		"editor.wordHighlightBackground":                      p.BGSelection + "80",
 		"editor.wordHighlightStrongBackground":                p.Blue + "40",

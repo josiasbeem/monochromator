@@ -575,6 +575,18 @@ var injections = []injection{
 			{Match: `\b(?:v\d[\d.]*|0[xX][0-9a-fA-F_]+|0[bB][01_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)\b`, Name: metaLiteral},
 		},
 	},
+	// Functions the CSS grammar doesn't know (env, light-dark) and slashes have no
+	// scope.
+	{
+		file:     "css.json",
+		injectTo: []string{"source.css"},
+		selector: "source.css - (source.css.less | source.css.scss | comment | string | entity)",
+		patterns: []rule{
+			{Match: `(?<![\w.:-])[a-zA-Z][\w-]*(?=\()`, Name: metaConstructor},
+			{Match: `(?<=[\s(,])\d+(?:\.\d+)?(?:%|[a-z]+\b)?`, Name: metaLiteral},
+			{Match: `[(),/:<>=+~]`, Name: metaPunctuation},
+		},
+	},
 	{
 		file:     "sql-name.json",
 		injectTo: []string{"source.sql"},

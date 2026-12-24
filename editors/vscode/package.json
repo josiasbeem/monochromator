@@ -282,6 +282,13 @@
         ]
       },
       {
+        "scopeName": "monochromator.injection.css",
+        "path": "./syntaxes/css.json",
+        "injectTo": [
+          "source.css"
+        ]
+      },
+      {
         "scopeName": "monochromator.injection.sql-name",
         "path": "./syntaxes/sql-name.json",
         "injectTo": [

@@ -407,6 +407,7 @@ var scopeItalicText = []string{
 	"keyword.operator.expression.typeof.cs",
 	"keyword.operator.sizeof",
 	"keyword.operator.typeid",
+	metaConstructor,
 	metaConstructor + " entity.name.type",
 	metaConstructor + " variable.language.base",
 	metaConstructor + " variable.language.dart",

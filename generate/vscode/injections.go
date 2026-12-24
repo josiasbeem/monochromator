@@ -536,6 +536,33 @@ var injections = []injection{
 			{Match: `[()\[\]{},;]|(?<!:):(?!:)|(?<!\.)\.(?![.\d])`, Name: metaPunctuation},
 		},
 	},
+	{
+		file:     "sql.json",
+		injectTo: []string{"source.sql"},
+		selector: "source.sql - (comment | string)",
+		patterns: []rule{
+			{Match: `(?<=\d)\.(?=\d)|\b(?i:true|false)\b`, Name: metaLiteral},
+		},
+	},
+	// The continuation lines of an expression have no scope.
+	{
+		file:     "qml.json",
+		injectTo: []string{"source.qml"},
+		selector: "source.qml - (comment | string)",
+		patterns: []rule{
+			{Match: `"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'`, Name: metaLiteral},
+			{Match: `\b\d+(?:\.\d+)?\b`, Name: metaLiteral},
+		},
+	},
+	// Numbers have no scope. source.perl.6 is Raku.
+	{
+		file:     "perl.json",
+		injectTo: []string{"source.perl"},
+		selector: "source.perl - (source.perl.6 | comment | string)",
+		patterns: []rule{
+			{Match: `\b(?:v\d[\d.]*|0[xX][0-9a-fA-F_]+|0[bB][01_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)\b`, Name: metaLiteral},
+		},
+	},
 	// or shares keyword.operator.nix with the symbols.
 	{
 		file:     "nix.json",
@@ -543,6 +570,14 @@ var injections = []injection{
 		selector: "L:source.nix - (comment | string)",
 		patterns: []rule{
 			{Match: `(?<=\s)or(?=\s)`, Name: metaKeyword + " keyword.operator.nix"},
+		},
+	},
+	{
+		file:     "haskell.json",
+		injectTo: []string{"source.haskell"},
+		selector: "L:source.haskell - (comment | string)",
+		patterns: []rule{
+			{Match: `\b(?<!')(?:True|False)\b(?![.'\w])`, Name: metaLiteral + " constant.other.haskell"},
 		},
 	},
 	// Test flags share keyword.operator.logical.shell with && == !. This is a

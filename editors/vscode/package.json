@@ -261,10 +261,38 @@
         ]
       },
       {
+        "scopeName": "monochromator.injection.sql",
+        "path": "./syntaxes/sql.json",
+        "injectTo": [
+          "source.sql"
+        ]
+      },
+      {
+        "scopeName": "monochromator.injection.qml",
+        "path": "./syntaxes/qml.json",
+        "injectTo": [
+          "source.qml"
+        ]
+      },
+      {
+        "scopeName": "monochromator.injection.perl",
+        "path": "./syntaxes/perl.json",
+        "injectTo": [
+          "source.perl"
+        ]
+      },
+      {
         "scopeName": "monochromator.injection.nix",
         "path": "./syntaxes/nix.json",
         "injectTo": [
           "source.nix"
+        ]
+      },
+      {
+        "scopeName": "monochromator.injection.haskell",
+        "path": "./syntaxes/haskell.json",
+        "injectTo": [
+          "source.haskell"
         ]
       },
       {

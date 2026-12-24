@@ -261,6 +261,13 @@
         ]
       },
       {
+        "scopeName": "monochromator.injection.nix",
+        "path": "./syntaxes/nix.json",
+        "injectTo": [
+          "source.nix"
+        ]
+      },
+      {
         "scopeName": "monochromator.injection.shell",
         "path": "./syntaxes/shell.json",
         "injectTo": [

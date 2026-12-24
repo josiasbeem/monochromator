@@ -536,6 +536,15 @@ var injections = []injection{
 			{Match: `[()\[\]{},;]|(?<!:):(?!:)|(?<!\.)\.(?![.\d])`, Name: metaPunctuation},
 		},
 	},
+	// or shares keyword.operator.nix with the symbols.
+	{
+		file:     "nix.json",
+		injectTo: []string{"source.nix"},
+		selector: "L:source.nix - (comment | string)",
+		patterns: []rule{
+			{Match: `(?<=\s)or(?=\s)`, Name: metaKeyword + " keyword.operator.nix"},
+		},
+	},
 	// Test flags share keyword.operator.logical.shell with && == !. This is a
 	// copy of the flag rule.
 	{

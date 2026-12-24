@@ -450,11 +450,17 @@ var scopeLiterals = []string{
 }
 
 var scopeBoldLiterals = []string{
+	"constant.character.entity",
+	"constant.character.entity punctuation.definition.constant",
+	"constant.character.entity punctuation.definition.entity",
 	"constant.character.escape",
+	"constant.character.escaped.dockerfile",
 	"constant.character.format.placeholder",
 	"constant.other.placeholder",
+	"entity.name.tag.backreference.regexp",
 	"keyword.constant",
 	"keyword.format.specifier",
+	"keyword.other.back-reference.regexp",
 	metaPlaceholder,
 	metaPlaceholder + " constant.other.character-class.regexp",
 	metaPlaceholder + " variable.other.interpolated.groovy",
@@ -481,11 +487,15 @@ var scopeBoldLiterals = []string{
 	"string.quoted.double.shell punctuation.definition.variable.shell variable.other.normal.shell",
 	"string.quoted.double.shell punctuation.definition.variable.shell variable.parameter.positional.all.shell",
 	"string.quoted.double.shell punctuation.definition.variable.shell variable.parameter.positional.shell",
+	"string.quoted.double.sql.php punctuation.definition.variable.php",
+	"string.unquoted.heredoc punctuation.definition.evaluation.backticks",
+	"string.unquoted.heredoc punctuation.definition.subshell",
 	"string.unquoted.heredoc punctuation.definition.variable.shell variable.language.special.shell",
 	"string.unquoted.heredoc punctuation.definition.variable.shell variable.other.normal.shell",
 	"string.unquoted.heredoc punctuation.definition.variable.shell variable.parameter.positional.all.shell",
 	"string.unquoted.heredoc punctuation.definition.variable.shell variable.parameter.positional.shell",
 	"string.unquoted.heredoc.php punctuation.definition.variable.php",
+	"support.other.escape.special.regexp",
 	"variable.interpolation.julia " + metaPlaceholder + " meta.bracket.julia",
 }
 

@@ -4,6 +4,21 @@ All notable changes to the Monochromator extension for VS Code are documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.1] - 2026-12-24
+
+### Fixed
+
+- Some keywords were not bold, for example `get` and `set` in TypeScript, `extern "C"` in C++, and `extension` in Swift
+- Some literals did not use the accent color, for example regex flags in JavaScript, `TRUE` in SQL, and numbers in Perl
+- Some names were not in the text color, for example `module.exports` in JavaScript, `kMaxRetries` in C, and named parameters in Ruby
+- Some escapes and placeholders were not bold in the accent color, for example `&nbsp;` in HTML, `\d` in Python regexes, and `$(` in Bash heredocs
+- Some punctuation and annotations were not gray, for example `=` in XML, brackets in CSS selectors, and `@MainActor` in Swift
+- Some parts of comments did not look like comments, for example `@param` in PHP, `TODO` in Julia, and `REM` in Batch files
+- CSS functions such as `env()` and `light-dark()` were not italic like other calls
+- Bold italic text in Markdown was only bold or only italic
+- In diffs, the highlight on other occurrences of the selected word hid the green and red
+- In the GitHub Pull Requests extension, the input field for comments had the same color as the box around it
+
 ## [0.39.0] - 2026-12-15
 
 ### Changed
@@ -808,6 +823,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Monochromator Dark
 - Monochromator Light
 
+[0.39.1]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.39.0...vscode/v0.39.1
 [0.39.0]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.38.1...vscode/v0.39.0
 [0.38.1]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.38.0...vscode/v0.38.1
 [0.38.0]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.37.0...vscode/v0.38.0

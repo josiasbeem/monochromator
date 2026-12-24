@@ -185,6 +185,16 @@ var injections = []injection{
 				{Include: "source.rust#block-comments"}, {Include: "source.rust#comments"}, {Include: "source.rust#keywords"}, {Include: "source.rust#lvariables"},
 				{Include: "source.rust#lifetimes"}, {Include: "source.rust#punctuation"}, {Include: "source.rust#types"}, {Include: "source.rust#variables"},
 			}},
+			{Begin: `(#)(!)(\[)`, End: `\]`, Name: "meta.attribute.rust", BeginCaptures: map[string]rule{
+				"1": {Name: "punctuation.definition.attribute.rust"},
+				"2": {Name: metaPunctuation},
+				"3": {Name: "punctuation.brackets.attribute.rust"},
+			}, EndCaptures: map[string]rule{
+				"0": {Name: "punctuation.brackets.attribute.rust"},
+			}, Patterns: []rule{
+				{Include: "source.rust#block-comments"}, {Include: "source.rust#comments"}, {Include: "source.rust#keywords"}, {Include: "source.rust#lifetimes"},
+				{Include: "source.rust#punctuation"}, {Include: "source.rust#strings"}, {Include: "source.rust#gtypes"}, {Include: "source.rust#types"},
+			}},
 			{Match: `\bSelf\b`, Name: metaType + " variable.language.self.rust"},
 			{Match: `(')(_)(?!')\b`, Captures: map[string]rule{
 				"1": {Name: "punctuation.definition.lifetime.rust"},
@@ -463,7 +473,7 @@ var injections = []injection{
 		injectTo: []string{"source.cpp"},
 		selector: "source.cpp - (comment | string)",
 		patterns: []rule{
-			{Match: `[{}]`, Name: metaPunctuation},
+			{Match: `[(){}\[\],]|::`, Name: metaPunctuation},
 		},
 	},
 	// this is only dim before ->, as the object of a member access; on its
@@ -536,12 +546,14 @@ var injections = []injection{
 			{Match: `[()\[\]{},;]|(?<!:):(?!:)|(?<!\.)\.(?![.\d])`, Name: metaPunctuation},
 		},
 	},
+	// Brackets, commas and dots have no scope.
 	{
 		file:     "sql.json",
 		injectTo: []string{"source.sql"},
 		selector: "source.sql - (comment | string)",
 		patterns: []rule{
 			{Match: `(?<=\d)\.(?=\d)|\b(?i:true|false)\b`, Name: metaLiteral},
+			{Match: `[()\[\],;%~]|::|(?<!\.)\.(?![.\d])`, Name: metaPunctuation},
 		},
 	},
 	// The continuation lines of an expression have no scope.
@@ -733,7 +745,7 @@ var injections = []injection{
 		injectTo: []string{"source.swift"},
 		selector: "source.swift - (comment | string)",
 		patterns: []rule{
-			{Match: `[.,]`, Name: metaPunctuation},
+			{Match: `[.,\[\]]`, Name: metaPunctuation},
 		},
 	},
 	// The same inside \( ), where the content looks the way it does outside

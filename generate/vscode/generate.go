@@ -627,6 +627,7 @@ func buildPlainColors(p palette.Palette, mode string) map[string]string {
 		"editorBracketMatch.background":                       p.BG,
 		"editorBracketMatch.border":                           p.FG,
 		"editorCodeLens.foreground":                           p.FGMuted,
+		"editorCommentsWidget.replyInputBackground":           p.BG,
 		"editorCursor.foreground":                             p.FG,
 		"editorError.foreground":                              p.Red,
 		"editorGroup.border":                                  p.BGSecondary,

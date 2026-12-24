@@ -282,6 +282,13 @@
         ]
       },
       {
+        "scopeName": "monochromator.injection.sql-name",
+        "path": "./syntaxes/sql-name.json",
+        "injectTo": [
+          "source.sql"
+        ]
+      },
+      {
         "scopeName": "monochromator.injection.nix",
         "path": "./syntaxes/nix.json",
         "injectTo": [

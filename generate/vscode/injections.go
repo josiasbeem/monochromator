@@ -563,6 +563,18 @@ var injections = []injection{
 			{Match: `\b(?:v\d[\d.]*|0[xX][0-9a-fA-F_]+|0[bB][01_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)\b`, Name: metaLiteral},
 		},
 	},
+	{
+		file:     "sql-name.json",
+		injectTo: []string{"source.sql"},
+		selector: "L:source.sql - (comment | string)",
+		patterns: []rule{
+			{Match: `(?<![\w.])([A-Za-z_]\w*?)(\.)(\w+)`, Captures: map[string]rule{
+				"1": {Name: "constant.other.database-name.sql"},
+				"2": {Name: metaPunctuation},
+				"3": {Name: "constant.other.table-name.sql"},
+			}},
+		},
+	},
 	// or shares keyword.operator.nix with the symbols.
 	{
 		file:     "nix.json",

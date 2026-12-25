@@ -4,6 +4,18 @@ All notable changes to the Monochromator extension for VS Code are documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.40.0] - 2026-12-25
+
+### Changed
+
+- Softer colors for selections, errors, warnings, Git, diffs, and the terminal in the dark themes, now the same tones as in the code
+- The content of placeholders in strings, such as `user.name` in `${user.name}`, now has one color between the accent and the text
+- Regular expressions now use only the accent color, without bold or gray parts
+
+### Fixed
+
+- The `#!` of a shebang was not bold like the rest of the line
+
 ## [0.39.1] - 2026-12-24
 
 ### Fixed
@@ -823,6 +835,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Monochromator Dark
 - Monochromator Light
 
+[0.40.0]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.39.1...vscode/v0.40.0
 [0.39.1]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.39.0...vscode/v0.39.1
 [0.39.0]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.38.1...vscode/v0.39.0
 [0.38.1]: https://github.com/josiasbeem/monochromator/compare/vscode/v0.38.0...vscode/v0.38.1

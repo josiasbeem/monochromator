@@ -741,16 +741,6 @@ var injections = []injection{
 			{Match: scriptSuperCall, Name: metaConstructor + " variable.language.super.js.jsx"},
 		},
 	},
-	// The dot shares constant.other.character-class.regexp with \s \d \w.
-	// This is a copy of regex-character-class without the dot.
-	{
-		file:     "regexp.json",
-		injectTo: []string{"source.ts", "source.tsx", "source.js", "source.js.jsx"},
-		selector: "L:(string.regexp.ts | string.regexp.tsx | string.regexp.js) - comment",
-		patterns: []rule{
-			{Match: `\\[wWsSdDtrnvf]`, Name: metaPlaceholder + " constant.other.character-class.regexp"},
-		},
-	},
 	// The Swift grammar gives dots and commas no scope.
 	{
 		file:     "swift.json",

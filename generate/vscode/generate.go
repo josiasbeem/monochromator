@@ -137,6 +137,7 @@ var scopeBoldItalicGray = []string{
 	"keyword.other.phpdoc.php",
 	metaDocTag,
 	"meta.shebang.shell",
+	"meta.shebang.shell punctuation.definition.comment",
 	"punctuation.definition.block.tag.jsdoc",
 	"storage.type.annotation.lua",
 	"storage.type.class.doxygen",

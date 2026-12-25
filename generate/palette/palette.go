@@ -35,7 +35,6 @@ type Palette struct {
 	FGStrong      string `json:"fg_strong"`
 
 	// Keyed by accent color name, such as "cyan".
-	Literal     map[string]string `json:"literal"`
 	Placeholder map[string]string `json:"placeholder"`
 }
 
@@ -110,12 +109,13 @@ func (c *Config) Validate() error {
 		if v.Name == "default" {
 			hasDefault = true
 		}
-		if _, err := c.Palettes["dark"].Color(v.Color); err != nil {
-			return fmt.Errorf("variant %q: %w", v.Name, err)
-		}
 		for _, mode := range []string{"dark", "light"} {
-			if _, err := ParseHex(c.Palettes[mode].Literal[v.Color]); err != nil {
-				return fmt.Errorf("%q palette: literal.%s: %w", mode, v.Color, err)
+			accent, err := c.Palettes[mode].Color(v.Color)
+			if err != nil {
+				return fmt.Errorf("variant %q: %w", v.Name, err)
+			}
+			if _, err := ParseHex(accent); err != nil {
+				return fmt.Errorf("%q palette: %s: %w", mode, v.Color, err)
 			}
 			if _, err := ParseHex(c.Palettes[mode].Placeholder[v.Color]); err != nil {
 				return fmt.Errorf("%q palette: placeholder.%s: %w", mode, v.Color, err)

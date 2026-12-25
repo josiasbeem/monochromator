@@ -214,7 +214,7 @@ func buildPalette(mode string, p palette.Palette, accentName string) (map[color]
 		colors[accent] = accentHex
 		colors[fgPunctuation] = p.FGPunctuation
 		colors[fgStrong] = p.FGStrong
-		colors[literal] = p.Literal[accentName]
+		colors[literal] = accentHex
 		colors[placeholder] = p.Placeholder[accentName]
 		colors[selection] = selectionHex
 	}

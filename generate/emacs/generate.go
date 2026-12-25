@@ -589,7 +589,7 @@ func buildPalette(mode string, p palette.Palette, accentName string) (map[color]
 		}
 		colors[fgPunctuation] = p.FGPunctuation
 		colors[fgStrong] = p.FGStrong
-		colors[literalColor] = p.Literal[accentName]
+		colors[literalColor] = accentHex
 		colors[placeholder] = p.Placeholder[accentName]
 		mixes = append(mixes, mix{selection, accentHex, 0x4d})
 	}

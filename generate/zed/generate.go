@@ -18,8 +18,7 @@ func plainSyntax(p palette.Palette) map[string]any {
 	}
 }
 
-func defaultSyntax(p palette.Palette, accentName string) map[string]any {
-	literal := p.Literal[accentName]
+func defaultSyntax(p palette.Palette, accentName, literal string) map[string]any {
 	syntax := plainSyntax(p)
 	// Zed themes can't underline text, so types get the keyword color
 	// without bold.
@@ -254,7 +253,7 @@ func Generate(cfg *palette.Config, outputDir string) error {
 				buildTheme(
 					themeName,
 					mode,
-					buildStyle(mode, p, defaultSyntax(p, v.Color), accent, hover),
+					buildStyle(mode, p, defaultSyntax(p, v.Color, accent), accent, hover),
 				),
 			)); err != nil {
 				return fmt.Errorf("writing %s-%s.json: %w", mode, v.Name, err)

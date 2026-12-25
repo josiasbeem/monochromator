@@ -36,6 +36,8 @@ type Palette struct {
 
 	// Keyed by accent color name, such as "cyan".
 	Placeholder map[string]string `json:"placeholder"`
+	// Interpolation is 60% accent and 40% FG, mixed in OKLab.
+	Interpolation map[string]string `json:"interpolation"`
 }
 
 // Variant is one accent-color variant of the theme.
@@ -119,6 +121,9 @@ func (c *Config) Validate() error {
 			}
 			if _, err := ParseHex(c.Palettes[mode].Placeholder[v.Color]); err != nil {
 				return fmt.Errorf("%q palette: placeholder.%s: %w", mode, v.Color, err)
+			}
+			if _, err := ParseHex(c.Palettes[mode].Interpolation[v.Color]); err != nil {
+				return fmt.Errorf("%q palette: interpolation.%s: %w", mode, v.Color, err)
 			}
 		}
 	}

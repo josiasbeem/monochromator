@@ -12,6 +12,7 @@ func validPalette() Palette {
 		FGPunctuation: "#94949b",
 		FGStrong:      "#f4f4f5",
 		Placeholder:   map[string]string{"blue": "#3aa7ef"},
+		Interpolation: map[string]string{"blue": "#84bdeb"},
 	}
 }
 
@@ -27,6 +28,7 @@ func TestValidateCodeColors(t *testing.T) {
 		{"missing strong text", func(dark, light *Palette) { light.FGStrong = "" }, `"light" palette: fg_strong`},
 		{"missing accent", func(dark, light *Palette) { light.Blue = "" }, `"light" palette: blue`},
 		{"missing placeholder", func(dark, light *Palette) { delete(dark.Placeholder, "blue") }, `"dark" palette: placeholder.blue`},
+		{"missing interpolation", func(dark, light *Palette) { delete(light.Interpolation, "blue") }, `"light" palette: interpolation.blue`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
